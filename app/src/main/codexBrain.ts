@@ -33,6 +33,8 @@ export class CodexBrain extends TurnBrain {
   private connection?: Promise<AppServer>
   private server?: AppServer
   private thread?: string
+  /** The thread for the talk, from the moment it is asked for. */
+  private opening?: Promise<string>
   private models: { id: string; isDefault?: boolean }[] = []
   private config: Json = {}
   private operator?: string
@@ -55,18 +57,32 @@ export class CodexBrain extends TurnBrain {
 
   shutDown() {
     this.server?.close()
-    this.server = this.thread = this.connection = this.operator = this.holds = undefined
+    this.server = this.thread = this.opening = this.connection = this.operator = this.holds = undefined
     this.task?.finish({ ok: false, text: 'The browser helper stopped.' })
   }
 
   protected explain(error: unknown) { return explain(error) }
 
-  protected forget() { this.thread = this.operator = undefined }
+  protected forget() { this.thread = this.opening = this.operator = undefined }
+
+  protected get occupied() { return super.occupied || !!this.task }
+
+  protected prepare(): Promise<string> {
+    const opening: Promise<string> = (this.opening ??= this.connect().then(server => {
+      const extra = this.computer && hasComputerUse(this.config) ? [computerTool] : []
+      return this.startThread(server, this.preferred.chat, manner, [...lookupTools, taskTool, ...extra, ...(this.toolbox.extra?.() ?? [])])
+    }).then(id => {
+      if (this.opening === opening) this.thread = id
+      return id
+    }, error => {
+      if (this.opening === opening) this.opening = undefined
+      throw error
+    }))
+    return opening
+  }
 
   protected async start(turn: Turn, message: string, language: Language, background: Record<string, string>) {
-    const server = await this.connect()
-    const extra = this.computer && hasComputerUse(this.config) ? [computerTool] : []
-    const thread = (this.thread ??= await this.startThread(server, this.preferred.chat, manner, [...lookupTools, taskTool, ...extra, ...(this.toolbox.extra?.() ?? [])]))
+    const thread = await this.prepare(), server = await this.connect()
     if (turn.cancelled) return turn.end()
     this.active = turn
     this.webAsked = /https?:\/\/\S/i.test(message)

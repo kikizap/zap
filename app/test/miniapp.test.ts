@@ -144,7 +144,9 @@ describe('installed mini-apps', () => {
       const { root } = place('my-app'), h = host(), apps = start(root, h)
       expect(await apps.call('miniapp_save', draft, signal)).toMatchObject({ ok: false, text: expect.stringContaining('- my-app: Does a thing.') })
       expect(h.agree).not.toHaveBeenCalled()
-      expect((await apps.call('miniapp_save', draft, signal)).ok).toBe(true)
+      // It may think of a better id in between.
+      expect((await apps.call('miniapp_save', { ...draft, id: 'daily-news' }, signal)).ok).toBe(true)
+      expect(await apps.call('miniapp_save', { ...draft, id: 'another-one' }, signal)).toMatchObject({ ok: false, text: expect.stringContaining('- daily-news') })
     })
     it('sends steps with today\'s date back once', async () => {
       const h = host(), apps = start(empty(), h), steps = `News of ${new Date().toLocaleDateString('en-US', { dateStyle: 'long' })}.`

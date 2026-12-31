@@ -67,7 +67,7 @@ const words = { type: 'object', required: ['en', 'ko'], properties: { en: { type
 const strings = { type: 'array', items: { type: 'string' } }
 const save: ToolSpec = {
   name: saveTool,
-  description: 'Save a task as a mini-app, so it can be run again or scheduled. Use it when the user wants to keep or repeat something you did or can describe, and none of the mini-apps under miniapp_run already does it. '
+  description: 'Write a new mini-app, so that a task can be run again or scheduled. Only for work that none of the mini-apps under miniapp_run does: look there first. A certain time, a repetition, one item instead of several, or sending the result to a phone is no reason for a new one, because schedule_add does that with the ones there are. First write one short sentence to the user that says what you are putting together, because this takes a moment, and call this in the same turn. '
     + 'Zap shows it to the user for approval, so do not ask first. Leave out personal details that are not needed every time.',
   inputSchema: {
     type: 'object', required: ['id', 'title', 'summary', 'description', 'steps'], additionalProperties: false,
@@ -97,8 +97,8 @@ export class MiniApps {
   apps: MiniApp[] = []
   problems: { id: string; message: string }[] = []
   private busy = false
-  /** New ids the AI has already compared with the mini-apps there are. */
-  private compared = new Set<string>()
+  /** When the AI was last shown the mini-apps there are. It may well choose another id afterwards. */
+  private compared = 0
   /** Own mini-apps, by contents, that the AI has read before changing them. */
   private read = new Set<string>()
   /** Ids whose steps named today's date. A second try with the date is taken as meant. */
@@ -182,23 +182,23 @@ export class MiniApps {
         return { ok: false, text: 'Not saved yet. This names today\'s date, so it would be wrong on any other day. Write "today", or "the day it runs", instead of the date and call miniapp_save again. Keep the date only if the user wants exactly that day every time.' }
       }
       // AIs tend to write a new one without looking, so they get to see the others first.
-      if (!old && this.apps.length && !this.compared.has(folder)) {
-        this.compared.add(folder)
+      if (!old && this.apps.length && Date.now() - this.compared > 3 * 60_000) {
+        this.compared = Date.now()
         const others = this.apps.map(app => `- ${app.id}: ${this.isKnown(app) ? app.description : strange}`).join('\n')
-        return { ok: false, text: `Not saved yet. These mini-apps already exist:\n${others}\nIf one of them does what the user wants, use its id with miniapp_run or schedule_add and do not save another. Only if none does, call miniapp_save again in the same way.` }
+        return { ok: false, text: `This one is fine and can be saved. Only check first that it is really new. The user already has:\n${others}\nIf one of them does the same work, use its id with miniapp_run or schedule_add instead. Otherwise call miniapp_save again now with the same content, before you answer: this time it goes to the user.` }
       }
       const refused = app.manifest.apps!.find(({ id, name }) => judgeApp({ app: id, name }, 'auto') !== 'allow')
       if (refused) return { ok: false, text: `Zap does not use this app: ${refused.name}` }
-      if (!(await this.host.agree(app, signal)) || signal.aborted) return { ok: false, text: 'The user said no, so nothing was saved.' }
+      if (!(await this.host.agree(app, signal)) || signal.aborted) return { ok: false, text: 'The user said no. Nothing was saved, so nothing will run or be scheduled either. Say so in one short sentence, and promise nothing.' }
       mkdirSync(place, { recursive: true })
       write(place)
-      this.compared.delete(folder)
+      this.compared = 0
       this.dated.delete(folder)
       this.load()
       this.host.saved()
       return { ok: true, text: `Saved as ${folder}. You can use this id with miniapp_run and schedule_add right away. It has not been run yet: offer to try it once, unless the user already asked for that.` }
     } catch (error) {
-      return { ok: false, text: error instanceof MiniAppError ? error.message : 'It could not be saved.' }
+      return { ok: false, text: error instanceof MiniAppError ? `Not saved yet: ${error.message} Correct this and call miniapp_save again now, before you answer.` : 'It could not be saved.' }
     } finally {
       rmSync(trial, { recursive: true, force: true })
     }

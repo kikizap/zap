@@ -259,7 +259,7 @@ export class Scheduler {
       const inputs = Object.values(fields.inputs).join(', ')
       const plan = [{ app: app.id, title: this.title(app.id), note: [inputs, ...again, ...free].filter(Boolean).join('\n') }, ...after.map(({ app, title, to, on }) => ({ app, title, note: [to, on].filter(Boolean).join(' · ') }))]
       const agreed = await this.host.confirm({ when: describeWhen(when, language), title: this.title(app.id), inputs, more: lines.join('\n'), plan }, signal)
-      if (!agreed) return { ok: false, text: 'The user said no, so nothing was scheduled.' }
+      if (!agreed) return { ok: false, text: 'The user said no. Nothing is scheduled and nothing will happen at that time. Say so in one short sentence, and promise nothing.' }
       const schedule: Schedule = { id: randomUUID().slice(0, 8), enabled: true, ...fields }
       this.list.push(schedule)
       this.save()
@@ -344,7 +344,7 @@ export class Scheduler {
     return [
       {
         name: 'schedule_add',
-        description: 'Run a mini-app later or repeatedly. This is the only way to do or tell the user something at a later time. Zap shows it to the user for approval, so do not ask twice. For several mini-apps, call it once for each. Afterwards say when it will run, and that Zap has to be open and the computer awake.',
+        description: 'Run a mini-app later or repeatedly. This is the only way to do or tell the user something at a later time. Use the mini-apps there are. Zap shows every result on this computer by itself: add a mini-app that sends it in then only if the user names another place for it, such as their phone. Zap shows it to the user for approval, so do not ask twice. For several mini-apps, call it once for each. Afterwards say when it will run, and that Zap has to be open and the computer awake.',
         inputSchema: {
           type: 'object', required: ['app', 'when'], additionalProperties: false,
           properties: {
@@ -353,7 +353,7 @@ export class Scheduler {
             name: { type: 'string', description: 'A short name in the user\'s language, when there are several steps.' },
             retry: again,
             then: {
-              type: 'array', description: 'Steps that follow, in order, such as sending the result as a message. Up to 5.',
+              type: 'array', description: 'Steps that follow, in order, such as sending the result to a phone or a person the user named. Leave it out if they named none. Up to 5.',
               items: {
                 type: 'object', required: ['app'], additionalProperties: false,
                 properties: {

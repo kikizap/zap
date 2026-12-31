@@ -49,6 +49,30 @@ describe.each([
     expect(await recall({ talk: 'a', earlier: 'User: hi' })).toMatch(/User: hi$/)
   })
 
+  it('gets ready before the first message, once, and for the talk that is on screen', async () => {
+    start()
+    const recall = async (about: object) => {
+      let answer = ''
+      await brain.reply('recall', 'en', text => { answer = text }, about)
+      return answer
+    }
+    brain.warm()
+    brain.warm()
+    // One thread for Codex, one program for Claude Code.
+    expect(await recall({ talk: 'a', earlier: 'User: hi' })).toMatch(/^1\|.*User: hi$/)
+    brain.warm('a')
+    expect(await recall({ talk: 'a', earlier: 'User: hi' })).toBe(name === 'codex' ? '1|' : '2|')
+    brain.warm(undefined)
+    expect(await recall({ talk: 'b', earlier: 'User: other' })).toMatch(name === 'codex' ? /^2\|.*User: other$/ : /^1\|.*User: other$/)
+  })
+
+  it('says what is wrong only when there is a message', async () => {
+    start('missing')
+    brain.warm()
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(await ask('hi')).toBe(name === 'codex' ? 'codexMissing' : 'claudeMissing')
+  })
+
   it('never leaks a cancelled answer into the next one', async () => {
     start()
     let old = ''

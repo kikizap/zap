@@ -133,6 +133,20 @@ function write(words: string, arriving: boolean) {
 const hint = () => line.classList.toggle('more', line.scrollHeight - line.scrollTop - line.clientHeight > 4)
 line.addEventListener('scroll', hint)
 
+/** Set while Zap has neither words nor steps to show yet. After a moment the dots turn into words. */
+let quiet: ReturnType<typeof setTimeout> | undefined, slow = false
+function isSlow(silent: boolean) {
+  if (!silent) {
+    clearTimeout(quiet)
+    quiet = undefined
+    slow = false
+  } else quiet ??= setTimeout(() => {
+    slow = true
+    render()
+  }, 1800)
+  return slow
+}
+
 let shown: Phase | undefined, posing = ''
 function render() {
   const { language } = settings, now = phase(), asking = view.question, busy = now === 'thinking'
@@ -155,8 +169,9 @@ function render() {
   const asked = result ? result.title : now === 'listening' ? '' : view.lines.findLast(({ from }) => from === 'me')?.text ?? ''
   question.textContent = asked
   question.hidden = !asked
+  const waited = isSlow(busy && !result && !view.answer && !step)
   const words = result ? result.text
-    : busy ? view.answer || (step ? stepWords(step, say) : '…')
+    : busy ? view.answer || (step ? stepWords(step, say) : waited ? say('lookingInto') : '…')
     : now === 'listening' ? say(settings.brains.length ? 'greeting' : 'noBrain') : last?.failure ? say(last.failure) : last?.text ?? ''
   // An answer that is still arriving keeps one size, whatever its length turns out to be.
   write(words, busy && !!view.answer)

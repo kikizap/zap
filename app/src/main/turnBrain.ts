@@ -49,12 +49,28 @@ export abstract class TurnBrain implements Brain {
 
   /** Sends the message after setting `active`. The turn ends later, through `Turn.end`. */
   protected abstract start(turn: Turn, message: string, language: Language, background: Record<string, string>): Promise<void>
+  /** Starts the program, as far as that is possible before there is a message. */
+  protected abstract prepare(): Promise<unknown>
   /** Makes the program ready for another talk. */
   protected abstract forget(): void
   /** Asks the program to give up on a turn that is already marked as cancelled. */
   protected abstract interrupt(turn: Turn): void
   protected abstract explain(error: unknown): BrainError
   abstract shutDown(): void
+
+  /** It is working on something that must not be disturbed. */
+  protected get occupied() { return !!this.newest }
+
+  /** The user is about to say something in this talk. Getting ready now saves them the wait. */
+  warm(talk?: string) {
+    if (this.occupied) return
+    if (this.holds !== undefined && this.holds !== talk) {
+      this.forget()
+      this.holds = undefined
+    }
+    // What is wrong is told when there is a message to answer.
+    this.prepare().catch(() => {})
+  }
 
   async reply(message: string, language: Language, onText: (text: string) => void, { talk = '', earlier, screen }: About = {}): Promise<Outcome> {
     const previous = this.newest

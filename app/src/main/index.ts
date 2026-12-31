@@ -550,6 +550,12 @@ function update(change: Partial<Saved>) {
   keepAwake()
 }
 
+/** The user is about to ask something, so the brain gets ready while they type. */
+function warm() {
+  const name = chosen()
+  if (name && !scheduler.running && !talks.working) brains[name].warm(talks.view.id)
+}
+
 /** Opens Zap from anywhere, ready for typing. */
 const openKeys = 'Alt+Shift+Space'
 function summon() {
@@ -632,6 +638,7 @@ function listen() {
   ipcMain.on('talk-draft', ({ sender }, on: unknown) => {
     if (on !== true) return void drafts.delete(sender.id)
     drafts.add(sender.id)
+    warm()
     sender.once('destroyed', () => drafts.delete(sender.id))
   })
   const rest = () => { if (!drafts.size) talks.rest() }
@@ -663,6 +670,7 @@ function listen() {
     place(home())
     // The user may have installed a program in the meantime.
     if (open) tell('settings', visible())
+    if (open) warm()
     if (open && !unseen) win.focus()
     else win.blur()
   })

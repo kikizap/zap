@@ -51,12 +51,15 @@ export class ClaudeBrain extends TurnBrain {
   /** It cannot start over within one run. */
   protected forget() { this.shutDown() }
 
-  protected async start(turn: Turn, message: string, language: Language, background: Record<string, string>) {
-    this.opening ??= this.open().catch(error => {
+  protected prepare() {
+    return this.opening ??= this.open().catch(error => {
       this.shutDown()
       throw error
     })
-    const lines = await this.opening
+  }
+
+  protected async start(turn: Turn, message: string, language: Language, background: Record<string, string>) {
+    const lines = await this.prepare()
     if (turn.cancelled) return turn.end()
     this.active = turn
     lines.write({ type: 'user', message: { role: 'user', content: `<note>${[situation(language), ...Object.values(background)].join('\n\n').replaceAll('</note>', '')}</note>\n${message}` } })

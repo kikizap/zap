@@ -1,7 +1,7 @@
 {
   "name": "zap",
   "productName": "Zap",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "Zap, a lightning-bolt assistant that lives on your desktop",
