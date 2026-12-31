@@ -1,4 +1,5 @@
 import type { Activity, Question } from '../core/bridge'
+import { actOf, priceOn } from '../core/consent'
 import { clickMemory, isPublicUrl, judgeClick, judgeKey, judgeType, whyNoAgents, type PageElement, type Verdict } from '../core/guard'
 import type { PageView } from '../core/page'
 import { plainAddress } from '../core/library'
@@ -173,6 +174,8 @@ export class Toolbox {
   /** Whether this request used the browser, and the page where it filled something in. */
   private used = false
   private filled = ''
+  /** The longest thing Zap wrote on that page, to show what a send button would send. */
+  private wrote = ''
   /** The user has just done a check, which the AI has not been told yet. */
   private helped = false
 
@@ -377,7 +380,7 @@ export class Toolbox {
   private async recall(query: string, days: number, signal: AbortSignal): Promise<ToolResult> {
     if (this.fence) return { ok: false, text: 'A mini-app cannot see what the user opened before.' }
     const span = Math.min(Math.max(Math.round(days), 1), 90)
-    const agreed = await this.ask({ doing: 'recalling', name: query, host: '', days: span }, signal)
+    const agreed = await this.ask({ doing: 'recalling', name: query, host: '', days: span, act: 'history' }, signal)
     if (signal.aborted) return stopped
     if (!agreed) return { ok: false, text: 'The user said no. Do not try this another way.' }
     const found = this.browser.library.find(query, span)
@@ -420,8 +423,8 @@ export class Toolbox {
     }
     if (verdict === 'ask') {
       if (this.fence && !this.fence.changes) return { ok: false, text: 'This mini-app may only read. It cannot use buttons that could have a lasting effect.' }
-      const { address } = browser
-      const agreed = await this.ask({ doing: doing === 'typing' ? 'sending' : 'clicking', name: element.name, text, host: this.host(), remember: doing === 'clicking' && !this.fence ? clickMemory(element, address) : undefined }, signal)
+      const { address } = browser, act = actOf(element, before?.text, doing === 'typing' && (element.kind === 'field' || element.kind === 'spot'))
+      const agreed = await this.ask({ doing: doing === 'typing' ? 'sending' : 'clicking', name: element.name, text: text ?? (act === 'send' && this.filled === pageOf(address) && this.wrote ? this.wrote : undefined), host: this.host(), remember: doing === 'clicking' && !this.fence ? clickMemory(element, address) : undefined, act, price: act === 'user' ? priceOn(before?.text ?? '') : undefined }, signal)
       if (signal.aborted) return stopped
       if (!agreed) return { ok: false, text: 'The user said no. Do not try this another way. Tell them where things stand.' }
       // The page may have changed while the user was deciding.
@@ -436,7 +439,11 @@ export class Toolbox {
     if (signal.aborted) return stopped
     const { address } = browser
     if ((await act()) === false) return gone
-    if (element.kind === 'field' || element.kind === 'select' || element.kind === 'choice') this.filled = pageOf(address)
+    if (element.kind === 'field' || element.kind === 'select' || element.kind === 'choice') {
+      if (this.filled !== pageOf(address)) this.wrote = ''
+      this.filled = pageOf(address)
+      if (text && text.length > this.wrote.length) this.wrote = text.slice(0, 600)
+    }
     return signal.aborted ? stopped : this.look(before, signal)
   }
 
@@ -466,7 +473,7 @@ export class Toolbox {
   begin() {
     this.browser.begin()
     this.used = false
-    this.filled = ''
+    this.filled = this.wrote = ''
   }
 
   /**

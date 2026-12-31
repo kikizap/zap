@@ -24,6 +24,7 @@ import { load, save, type Saved } from './settings'
 import { loadTalks, saveTalks } from './talkFile'
 import { layout } from './persona'
 import { runCode } from './codeRoom'
+import { askings, byHand, hear, settles, type Asking, type Said } from '../core/consent'
 import { isPublic } from './edition'
 import { beforeUpdate, Updates } from './updates'
 import { MiniApps, isMiniAppTool, type MiniRun } from './miniApps'
@@ -160,9 +161,18 @@ const gaveUp = (site: string) => {
 }
 
 let decide: ((decision: Decision) => void) | undefined
+/** What the user said in the request that is under way, and what they agreed to on the way. */
+let heard: { said: Said; agreed: Set<string> } | undefined
+async function hearing<T>(said: Said, work: () => Promise<T>): Promise<T> {
+  const mine = heard = { said, agreed: new Set<string>() }
+  try { return await work() } finally { if (heard === mine) heard = undefined }
+}
+
 function askUser(question: Question, signal: AbortSignal): Promise<boolean> {
-  const { remember } = question
+  const { remember, act, host } = question, again = act && act !== 'user' && !question.to ? `${act} ${host}` : ''
   if (remember && saved.trusted.includes(remember)) return Promise.resolve(true)
+  const mine = heard
+  if (saved.asking === 'needed' && (settles(mine?.said, question) || (again && mine?.agreed.has(again)))) return Promise.resolve(true)
   decide?.('no')
   return new Promise(resolve => {
     let timer: NodeJS.Timeout | undefined
@@ -173,6 +183,7 @@ function askUser(question: Question, signal: AbortSignal): Promise<boolean> {
       signal.removeEventListener('abort', giveUp)
       talks.ask(undefined)
       if (decision === 'always' && remember && !browser.settings.trust(remember)) update({ trusted: [...saved.trusted, remember].slice(-500) })
+      if (decision !== 'no' && again) mine?.agreed.add(again)
       resolve(decision !== 'no')
     }
     const giveUp = () => finish('no')
@@ -245,7 +256,7 @@ const miniApps = new MiniApps(
     agree: async (mini, signal) => {
       const { title, summary, changes } = mini.manifest
       const uses = [...mini.manifest.sites!, ...mini.manifest.apps!.map(a => a.name), ...(mini.manifest.signedIn ? [say('usesSignIn')] : []), ...(changes ? [say('mayChange')] : [])].join(', ')
-      const agreed = await askUser({ doing: 'saving', name: local(title, saved.language), host: `${local(summary, saved.language)}\n${uses}` }, signal)
+      const agreed = await askUser({ doing: 'saving', name: local(title, saved.language), host: `${local(summary, saved.language)}\n${uses}`, act: 'save' }, signal)
       if (agreed) update({ trusted: [...saved.trusted, `miniapp ${mini.id} ${mini.hash}`].slice(-500) })
       return agreed
     },
@@ -268,7 +279,8 @@ const scheduler = new Scheduler(folder('schedules.json'), miniApps, {
   language: () => saved.language,
   now: () => new Date(),
   busy: () => talking > 0,
-  confirm: ({ when, title, inputs, more, plan }, signal) => askUser({
+  confirm: ({ when, title, inputs, more, plan, to, free }, signal) => askUser({
+    act: free ? 'user' : to.length ? 'send' : 'later', to,
     doing: 'scheduling', name: when, host: [[title, inputs].filter(Boolean).join(' · '), more].filter(Boolean).join('\n'),
     plan: plan.map(step => { const mini = miniApps.apps.find(({ id }) => id === step.app); return { ...step, kind: mini ? kindOf(mini.manifest) : 'web' } }),
   }, signal),
@@ -299,13 +311,14 @@ const board: Board = new Board(scheduler, miniApps, () => saved.language, {
     settle()
   },
   settings: () => ({
-    brain: chosen(), brains: installed(), language: saved.language, version: app.getVersion(), update: updates.ready, computer: usesApps ? saved.computer : undefined, stayAwake: saved.stayAwake,
+    brain: chosen(), brains: installed(), language: saved.language, version: app.getVersion(), update: updates.ready, computer: usesApps ? saved.computer : undefined, asking: saved.asking, stayAwake: saved.stayAwake,
     openAtLogin: app.isPackaged ? app.getLoginItemSettings().openAtLogin : undefined, trusts: saved.trusted.length > 0 || browser.settings.trusts,
   }),
   set: (name, value) => {
     if (name === 'brain' && installed().some(brain => brain === value)) choose(value as BrainName)
     else if (name === 'language' && languages.some(language => language === value)) update({ language: value as Language })
     else if (name === 'computer' && computerModes.some(mode => mode === value)) update({ computer: value as ComputerMode })
+    else if (name === 'asking' && askings.some(asking => asking === value)) update({ asking: value as Asking })
     else if (name === 'stayAwake') update({ stayAwake: value === true })
     else if (name === 'openAtLogin' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: value === true })
     board.refresh()
@@ -318,7 +331,7 @@ const board: Board = new Board(scheduler, miniApps, () => saved.language, {
     void talks.perform(title, () => {
       running?.abort()
       const { signal } = running = new AbortController()
-      return inTurn(() => miniApps.run(id, inputs, signal), { ok: false, text: '' })
+      return inTurn(() => hearing(byHand(inputs), () => miniApps.run(id, inputs, signal)), { ok: false, text: '' })
     })
   },
 })
@@ -357,7 +370,8 @@ async function answer(message: string, about: About, onText: (text: string) => v
   browser.stopPeeking()
   replying?.abort()
   const { signal } = replying = new AbortController()
-  return inTurn(async () => {
+  const before = talks.view.lines.filter(({ from }) => from === 'me').at(-2)?.text
+  return inTurn(() => hearing(hear(message, before), async () => {
     toolbox.begin()
     let outcome = await brains[name].reply(browser.withSelection(message.slice(0, 8000)), language, onText, about)
     // The AI may stop in front of an "are you human?" check without handing it over.
@@ -366,7 +380,7 @@ async function answer(message: string, about: About, onText: (text: string) => v
       outcome = await brains[name].reply(checkDone, language, onText, about)
     }
     return outcome
-  }, { ok: false, failure: 'brainUnavailable' })
+  }), { ok: false, failure: 'brainUnavailable' })
 }
 
 /** Results the user has not opened yet, newest first. The computer does not say when it keeps a notification from them. */
@@ -463,8 +477,8 @@ async function perform(mini: MiniApp, inputs: Record<string, string | number>, s
     if (!isMac) return { ok: false, text: say('talkNoHelper') }
     if (mini.manifest.via === 'reminders') return reminders.alert(String(inputs.message ?? ''), inputs.minutes, signal)
     const to = String(inputs.to ?? '').trim(), words = String(inputs.message ?? '')
-    // In a workflow the user chose who gets it. Everywhere else they see each message first.
-    if (!unattended && !(await askUser({ doing: 'sending', name: to || say('talkMe'), text: words, host: 'KakaoTalk' }, signal))) return { ok: false, text: say('talkNo') }
+    // In a workflow the user chose who gets it. Everywhere else they have to name them, or see the message first.
+    if (!unattended && !(await askUser({ doing: 'sending', name: to || say('talkMe'), text: words, host: 'KakaoTalk', act: to ? 'send' : 'none', to: to ? [to] : undefined }, signal))) return { ok: false, text: say('talkNo') }
     // By themselves, workflows only use the saved account: nobody may be there to sign in.
     const handOver = (why: TextKey) => {
       if (unattended) return Promise.resolve(false)

@@ -46,12 +46,12 @@ export class Reminders {
 
   async call(name: string, input: unknown, signal: AbortSignal): Promise<ToolResult> {
     const { clear_due, ...given } = (input ?? {}) as Record<string, unknown>, { say } = this.host
-    if (!(await this.host.ask({ doing: 'using', name: say('remindersName'), host: say('remindersAbout'), remember: 'reminders' }, signal))) return { ok: false, text: 'The user said no. Do not try this another way.' }
+    if (!(await this.host.ask({ doing: 'using', name: say('remindersName'), host: say('remindersAbout'), remember: 'reminders', act: 'reminders' }, signal))) return { ok: false, text: 'The user said no. Do not try this another way.' }
     const op = name.slice('reminders_'.length)
     if (op === 'remove') {
       const { items: [item] } = await this.run({ op: 'get', id: given.id }, signal)
       if (!item) return { ok: false, text: problems.missing! }
-      if (!(await this.host.ask({ doing: 'acting', name: say('remindersRemove').replace('{title}', () => item.title), host: `${say('remindersName')} · ${item.list}` }, signal))) return { ok: false, text: 'The user said no, so it is still there.' }
+      if (!(await this.host.ask({ doing: 'acting', name: say('remindersRemove').replace('{title}', () => item.title), host: `${say('remindersName')} · ${item.list}`, act: 'remove' }, signal))) return { ok: false, text: 'The user said no, so it is still there.' }
     }
     const { ok, why, items, lists } = await this.run({ ...given, op, clearDue: clear_due }, signal)
     if (!ok) return { ok, text: problems[why ?? ''] ?? problems.failed! }

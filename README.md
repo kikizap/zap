@@ -6,7 +6,7 @@
 
 **Say the word. Zap's on it.**
 
-No window to open, no app to switch to. Zap stands in the corner of your Mac. Click it or press Option+Shift+Space, say what you need, and carry on with what you were doing. You can watch it work, and it asks before steps that look like buying, sending or deleting.
+No window to open, no app to switch to. Zap stands in the corner of your Mac. Click it or press Option+Shift+Space, say what you need, and carry on with what you were doing. It does what you asked to the end without checking back, and you can watch it work. It asks before spending money and before anything you did not ask for.
 
 **This is an early test version.** Expect rough edges, and please [tell us](https://github.com/kikizap/zap/issues) what broke.
 
@@ -28,7 +28,7 @@ There is no Windows version yet.
 
 ## What Zap does and doesn't do
 
-- **Websites** open in Zap's own browser, not yours. You can watch and take over at any time. Zap asks before steps that look like buying, sending or deleting. It judges that from what the page says about its buttons, so keep an eye on anything important.
+- **Websites** open in Zap's own browser, not yours. You can watch and take over at any time. What you ask for counts as your permission: "leave this comment" gets posted without another question. Zap asks before spending money, before closing an account, and before sending, deleting or booking something you did not ask for. It judges that from your words and from what the page says about its buttons, so keep an eye on anything important. Say "ask me first" or choose **Asking you: Every time** in the settings to be asked before each of these steps.
 - **Passwords:** the AI never gets them. You sign in yourself, or save an account under Accounts, locked with a key in your Mac's keychain.
 - **CAPTCHAs** are yours. Zap brings up the window and waits.
 - **Workflows** run while Zap is open and your Mac is awake. Zap catches up on what it missed.

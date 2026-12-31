@@ -1,6 +1,7 @@
 import type { ComputerMode } from './apps'
 import type { BrainName } from './bridge'
 import type { Language } from './catalog'
+import type { Asking } from './consent'
 import type { Retry, StepState } from './flow'
 import type { MiniInput, MiniKind } from './miniapp'
 import { nextAfter, type When } from './schedule'
@@ -63,6 +64,7 @@ export interface BoardSettings {
   language: Language
   /** Missing where Zap cannot use other apps. */
   computer?: ComputerMode
+  asking: Asking
   stayAwake: boolean
   /** Missing in development. */
   openAtLogin?: boolean
@@ -100,7 +102,7 @@ export interface BoardBridge {
   allow(id: string, who: 'direct' | { app: string }, on: boolean): void
   /** Runs a mini-app and shows it in the talk. Without inputs it is a practice run, where there is one. */
   runApp(app: string, inputs?: Record<string, string | number>): void
-  set(name: 'brain' | 'language' | 'computer' | 'stayAwake' | 'openAtLogin', value: string | boolean): void
+  set(name: 'brain' | 'language' | 'computer' | 'asking' | 'stayAwake' | 'openAtLogin', value: string | boolean): void
   tell(what: 'folder' | 'reload' | 'browser' | 'browserMenu' | 'forget' | 'update'): void
   /** Whether any of the window can be seen. */
   seen(on: boolean): void

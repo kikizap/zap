@@ -2,9 +2,11 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { brainNames, type Settings } from '../core/bridge'
 import { computerModes, type ComputerMode } from '../core/apps'
 import { languages, type Language } from '../core/catalog'
+import { askings, type Asking } from '../core/consent'
 
 export interface Saved extends Omit<Settings, 'brains'> {
   computer: ComputerMode
+  asking: Asking
   /** What the user answered "always" to. */
   trusted: string[]
   corner?: { x: number; y: number }
@@ -22,6 +24,7 @@ export function load(file: string, system: string[]): Saved {
   const { corner } = saved
   return {
     language: languages.find(l => l === saved.language) ?? firstLanguage(system),
+    asking: askings.find(a => a === saved.asking) ?? 'needed',
     computer: computerModes.find(m => m === saved.computer) ?? 'auto',
     trusted: Array.isArray(saved.trusted) ? saved.trusted.filter(item => typeof item === 'string') : [],
     stayAwake: saved.stayAwake === true,

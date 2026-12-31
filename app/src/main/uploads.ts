@@ -165,7 +165,7 @@ export class Uploads {
     if (!known) {
       const agreed = await this.host.ask({
         doing: 'sharing', name: files.map(file => file.id).join(', '), host: shown, remember: folders.length === 1 && site ? folderMemory(folders[0]!, site) : undefined,
-        folder: files[0]!.id.split('/')[0], site,
+        folder: files[0]!.id.split('/')[0], site, act: 'files',
       }, signal)
       if (signal.aborted) return 'Upload: stopped.'
       if (!agreed) return 'Upload: the user said no. Do not try another way.'

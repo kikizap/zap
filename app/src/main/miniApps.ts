@@ -68,7 +68,7 @@ const strings = { type: 'array', items: { type: 'string' } }
 const save: ToolSpec = {
   name: saveTool,
   description: 'Write a new mini-app, so that a task can be run again or scheduled. Only for work that none of the mini-apps under miniapp_run does: look there first. A certain time, a repetition, one item instead of several, or sending the result to a phone is no reason for a new one, because schedule_add does that with the ones there are. First write one short sentence to the user that says what you are putting together, because this takes a moment, and call this in the same turn. '
-    + 'Zap shows it to the user for approval, so do not ask first. Leave out personal details that are not needed every time.',
+    + 'Zap asks the user by itself where that is needed, so do not ask first. Leave out personal details that are not needed every time.',
   inputSchema: {
     type: 'object', required: ['id', 'title', 'summary', 'description', 'steps'], additionalProperties: false,
     properties: {

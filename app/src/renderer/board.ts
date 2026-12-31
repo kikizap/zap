@@ -307,6 +307,7 @@ function settingsScreen() {
     ${line('setBrain', 'setBrainAbout', brains.length ? choose('brain', brains, settings.brain) : `<small>${html(say('setNoBrain'))}</small>`)}
     ${line('setLanguage', undefined, choose('language', languages.map(language => [language, text('languageName', language)]), settings.language))}
     ${settings.computer ? line('setComputer', 'setComputerAbout', choose('computer', [['auto', say('computerAuto')], ['ask', say('computerAsk')], ['off', say('computerOff')]], settings.computer)) : ''}</section>
+    <section class="card">${line('setAsking', 'setAskingAbout', choose('asking', [['needed', say('askingNeeded')], ['always', say('askingAlways')]], settings.asking))}</section>
     <section class="card">${line('setAwake', undefined, toggle('switch', settings.stayAwake, say('setAwake'), 'data-id="stayAwake"'))}${settings.openAtLogin === undefined ? '' : line('setLogin', undefined, toggle('switch', settings.openAtLogin, say('setLogin'), 'data-id="openAtLogin"'))}</section>
     <section class="card">${line('setBrowser', 'setBrowserAbout', `<div class="actions"><button class="btn" data-act="browserMenu">${html(say('setBrowserMore'))}</button><button class="btn" data-act="browser">${html(say('setBrowserOpen'))}</button></div>`)}
     ${line('setForget', 'setForgetAbout', `<button class="btn" data-act="distrust" ${settings.trusts ? '' : 'disabled'}>${html(say('setForgetDo'))}</button>`)}</section>

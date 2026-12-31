@@ -85,7 +85,7 @@ describe('downloads', () => {
     expect([readFileSync(join(folder, 'a.pdf'), 'utf8'), readFileSync(join(folder, 'a (2).pdf'), 'utf8')]).toEqual(['mine', 'hello'])
     expect(readdirSync(join(base, 'waiting'))).toEqual([])
     if (process.platform === 'darwin') expect(execFileSync('/usr/bin/xattr', [join(folder, 'a (2).pdf')]).toString()).toContain('com.apple.quarantine')
-    expect(ask.mock.calls[0]![0]).toEqual({ doing: 'downloading', name: 'a.pdf · 2.0 KB', host: 'a.example', remember: 'site download a.example' })
+    expect(ask.mock.calls[0]![0]).toEqual({ doing: 'downloading', name: 'a.pdf · 2.0 KB', host: 'a.example', remember: 'site download a.example', act: 'download' })
     expect(kept.list[0]).toMatchObject({ name: 'a (2).pdf', result: 'saved', byZap: true })
     kept.save()
     expect(readFileSync(join(base, 'downloads'), 'latin1')).not.toContain('a.example')

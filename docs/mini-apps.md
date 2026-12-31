@@ -64,6 +64,6 @@ async function run({ inputs, language }) {
 - Reach a website that is not in `sites`. Subdomains are included.
 - Read files, use Node.js or the network directly. Code runs in a sealed window for up to three minutes and 100 calls.
 - Be signed in as the user, unless it says `"signedIn": true`.
-- Press buttons that buy, send or delete, unless it says `"changes": true`. Even then Zap asks the user every time.
+- Press buttons that buy, send or delete, unless it says `"changes": true`. Even then Zap asks the user before spending money, and before sending or deleting when it runs on a schedule.
 
 A list of shared mini-apps is on its way.

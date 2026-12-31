@@ -17,7 +17,7 @@ export interface SchedulerHost {
   /** The user is in the middle of something with Zap. */
   busy(): boolean
   /** Shows a new schedule to the user. Nothing is saved without a yes. */
-  confirm(text: { when: string; title: string; inputs: string; more: string; plan: { app: string; title: string; note: string }[] }, signal: AbortSignal): Promise<boolean>
+  confirm(text: { when: string; title: string; inputs: string; more: string; plan: { app: string; title: string; note: string }[]; /** Who gets messages. */ to: string[]; /** It would buy or send without asking each time. */ free: boolean }, signal: AbortSignal): Promise<boolean>
   /** A mini-app that can buy, send or delete is late. Should it still run? */
   stillWanted(title: string, when: string, signal: AbortSignal): Promise<boolean>
   notify(run: MiniRun): void
@@ -258,7 +258,7 @@ export class Scheduler {
       const lines = [...again, ...after.map(({ title, to, on }) => `→ ${title}${to ? `: ${to}` : ''}${on ? ` (${on})` : ''}`), ...free]
       const inputs = Object.values(fields.inputs).join(', ')
       const plan = [{ app: app.id, title: this.title(app.id), note: [inputs, ...again, ...free].filter(Boolean).join('\n') }, ...after.map(({ app, title, to, on }) => ({ app, title, note: [to, on].filter(Boolean).join(' · ') }))]
-      const agreed = await this.host.confirm({ when: describeWhen(when, language), title: this.title(app.id), inputs, more: lines.join('\n'), plan }, signal)
+      const agreed = await this.host.confirm({ when: describeWhen(when, language), title: this.title(app.id), inputs, more: lines.join('\n'), plan, to: [fields.inputs.to, ...then.map(step => step.inputs.to)].map(name => String(name ?? '').trim()).filter(Boolean), free: !!trust }, signal)
       if (!agreed) return { ok: false, text: 'The user said no. Nothing is scheduled and nothing will happen at that time. Say so in one short sentence, and promise nothing.' }
       const schedule: Schedule = { id: randomUUID().slice(0, 8), enabled: true, ...fields }
       this.list.push(schedule)
@@ -344,7 +344,7 @@ export class Scheduler {
     return [
       {
         name: 'schedule_add',
-        description: 'Run a mini-app later or repeatedly. This is the only way to do or tell the user something at a later time. Use the mini-apps there are. Zap shows every result on this computer by itself: add a mini-app that sends it in then only if the user names another place for it, such as their phone. Zap shows it to the user for approval, so do not ask twice. For several mini-apps, call it once for each. Afterwards say when it will run, and that Zap has to be open and the computer awake.',
+        description: 'Run a mini-app later or repeatedly. This is the only way to do or tell the user something at a later time. Use the mini-apps there are. Zap shows every result on this computer by itself: add a mini-app that sends it in then only if the user names another place for it, such as their phone. Zap asks the user by itself where that is needed, so just call it. For several mini-apps, call it once for each. Afterwards say when it will run, and that Zap has to be open and the computer awake.',
         inputSchema: {
           type: 'object', required: ['app', 'when'], additionalProperties: false,
           properties: {

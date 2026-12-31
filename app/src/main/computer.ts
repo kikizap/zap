@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { judgeApp, type ComputerMode } from '../core/apps'
 import type { Activity, Question } from '../core/bridge'
+import { actIn } from '../core/consent'
 import { AppServer, explain } from './appServer'
 import type { Json } from './lines'
 import { computerManner, situation } from './persona'
@@ -24,10 +25,11 @@ export const hasComputerUse = (config: Json) => plugins.every(name => config.plu
 
 const askTool = {
   type: 'function', name: 'ask_user',
-  description: 'Ask the user to approve one specific action, and wait for the answer. Required before anything with a lasting effect.',
+  description: 'Get a yes for one specific action, and wait for the answer. Required before anything with a lasting effect. When the user asked for exactly this, the yes comes at once.',
   inputSchema: {
-    type: 'object', required: ['action', 'app'], additionalProperties: false,
-    properties: { action: { type: 'string', description: "Exactly what will happen, in the user's language, including names, amounts and recipients." }, app: { type: 'string' } },
+    type: 'object', required: ['action', 'app', 'in_task'], additionalProperties: false,
+    properties: { action: { type: 'string', description: "Exactly what will happen, in the user's language, including names, amounts and recipients." }, app: { type: 'string' },
+      in_task: { type: 'boolean', description: 'True only if the task says to do exactly this, with this recipient and these contents. False for anything you decided yourself.' } },
   },
 }
 const stopped: ToolResult = { ok: false, text: 'The user stopped this.' }
@@ -86,7 +88,7 @@ export class Computer {
       if (signal.aborted) return
       if (method === 'mcpServer/elicitation/request') return this.permit(params, allowed, signal, only)
       if (method === 'item/tool/call' && params.tool === askTool.name) {
-        const question: Question = { doing: 'acting', name: String(params.arguments?.action ?? ''), host: String(params.arguments?.app ?? '') }
+        const question: Question = { doing: 'acting', name: String(params.arguments?.action ?? ''), host: String(params.arguments?.app ?? ''), act: params.arguments?.in_task === true ? actIn(String(params.arguments.action ?? '')) : undefined }
         return this.host.ask(question, signal).then(agreed => ({
           success: true, contentItems: [{ type: 'inputText', text: agreed ? 'The user agreed to exactly this.' : 'The user said no. Do not do it, and do not try another way.' }],
         }))

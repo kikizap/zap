@@ -1,12 +1,12 @@
 {
-  "version": "1.0.1",
+  "version": "1.1.0",
   "title": {
-    "en": "Weather today",
-    "ko": "오늘 날씨"
+    "en": "Weather",
+    "ko": "날씨"
   },
   "summary": {
-    "en": "Temperature, rain and an umbrella tip.",
-    "ko": "기온과 비 소식, 우산이 필요한지 알려 줘요."
+    "en": "Temperature, rain and an umbrella tip, up to two weeks ahead.",
+    "ko": "2주 뒤까지 기온과 비 소식, 우산이 필요한지 알려 줘요."
   },
   "runs": "code",
   "sites": [
@@ -15,18 +15,18 @@
   "inputs": [
     {
       "name": "city",
-      "type": "choice",
-      "options": [
-        "서울",
-        "부산",
-        "제주",
-        "Tokyo",
-        "New York",
-        "London"
-      ],
+      "type": "text",
       "label": {
         "en": "City (Seoul if left out)",
-        "ko": "도시 (안 고르면 서울)"
+        "ko": "도시 (안 쓰면 서울)"
+      }
+    },
+    {
+      "name": "ahead",
+      "type": "number",
+      "label": {
+        "en": "Days from now (0 is today, 1 is tomorrow)",
+        "ko": "며칠 뒤 (0은 오늘, 1은 내일)"
       }
     }
   ],

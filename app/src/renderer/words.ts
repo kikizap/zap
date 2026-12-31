@@ -28,7 +28,7 @@ export function questionWords(question: Question, say: (key: TextKey) => string)
   return {
     title: say(questions[doing]),
     about: text !== undefined ? `“${text}” → ${name || '?'}` : doing === 'recalling' && !name ? say('allPages') : doing === 'clicking' && !name.trim() ? say('nameless') : `“${name || '?'}”`,
-    host: days ? say('lastDays').replace('{days}', String(days)) : question.host,
+    host: days ? say('lastDays').replace('{days}', String(days)) : [question.price, question.host].filter(Boolean).join(' · '),
     note: note && say(note).replace(/\{(folder|site)\}/g, (_, part) => (part === 'folder' ? folder : site)),
     always: remember ? say(doing === 'uploading' ? 'askFind' : 'askAlways') : undefined,
     yes: say(doing === 'uploading' ? 'askPick' : doing === 'folder' ? 'pickFolder' : doing === 'handing' || doing === 'checking' ? 'askDone' : remember ? 'askOnce' : 'askYes'),

@@ -1,4 +1,5 @@
 import type { Language } from './catalog'
+import type { Act } from './consent'
 import type { Look } from './look'
 import type { MiniKind } from './miniapp'
 import type { TalkAct, TalkView } from './talks'
@@ -19,6 +20,12 @@ export interface Activity { doing: 'opening' | 'reading' | 'clicking' | 'typing'
 /** Something only the user can decide. `name` comes from the page and `text` from the brain.
  * `remember` names what an "always" would cover. Without it the user is asked every time. */
 export interface Question { doing: 'clicking' | 'sending' | 'using' | 'acting' | 'installing' | 'scheduling' | 'late' | 'saving' | 'viewing' | 'downloading' | 'uploading' | 'recalling' | 'handing' | 'checking' | 'sharing' | 'folder' | 'account'; name: string; text?: string; host: string; remember?: string
+  /** What saying yes would do. Zap does not ask about what the user asked for. Without it, it is always their decision. */
+  act?: Act
+  /** For money: the amount on the page. */
+  price?: string
+  /** Who gets something. They have to be in the user's own words. */
+  to?: string[]
   /** For `recalling`: how far back. */
   days?: number
   /** For `scheduling`: the mini-apps in their order. */

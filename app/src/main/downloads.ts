@@ -104,6 +104,8 @@ export class Downloads {
         void over.then(done => { if (!done) gone.abort() })
         const agreed = await this.host.ask({
           doing: 'downloading', name: [name, sizeText(size)].filter(Boolean).join(' · '), host: from.into ? `${from.site} → ${from.into.label}` : from.site,
+          // Only what Zap set off is part of the request. Any page can start a download by itself.
+          act: from.byZap ? 'download' : undefined,
           remember: from.everyTime || canRun(name) || !from.site ? undefined : siteMemory('download', from.site),
         }, gone.signal)
         if (!agreed) {
