@@ -1,0 +1,12 @@
+{
+  "version": "1.0.1",
+  "title": { "en": "Alert my iPhone", "ko": "아이폰에 알리기" },
+  "summary": { "en": "Rings on your iPhone and Mac through Reminders.", "ko": "미리 알림으로 아이폰과 맥에 알려요." },
+  "runs": "send",
+  "via": "reminders",
+  "inputs": [
+    { "name": "message", "type": "text", "required": true, "label": { "en": "Message", "ko": "알릴 내용" } },
+    { "name": "minutes", "type": "number", "label": { "en": "Minutes until it rings (empty: 2)", "ko": "몇 분 뒤에 울릴지 (비우면 2분)" } }
+  ],
+  "automation": "Uses Apple's own EventKit on this Mac, with the user's permission."
+}

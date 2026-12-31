@@ -1,0 +1,34 @@
+{
+  "version": "1.0.1",
+  "title": {
+    "en": "Weather today",
+    "ko": "오늘 날씨"
+  },
+  "summary": {
+    "en": "Temperature, rain and an umbrella tip.",
+    "ko": "기온과 비 소식, 우산이 필요한지 알려 줘요."
+  },
+  "runs": "code",
+  "sites": [
+    "open-meteo.com"
+  ],
+  "inputs": [
+    {
+      "name": "city",
+      "type": "choice",
+      "options": [
+        "서울",
+        "부산",
+        "제주",
+        "Tokyo",
+        "New York",
+        "London"
+      ],
+      "label": {
+        "en": "City (Seoul if left out)",
+        "ko": "도시 (안 고르면 서울)"
+      }
+    }
+  ],
+  "automation": "Open-Meteo offers this data to programs, free for non-commercial use."
+}

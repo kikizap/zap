@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "title": {
+    "en": "Hacker News top 5",
+    "ko": "해커뉴스 인기 글 5개"
+  },
+  "summary": {
+    "en": "The most upvoted stories right now.",
+    "ko": "지금 가장 추천이 많은 글이에요."
+  },
+  "runs": "code",
+  "sites": [
+    "hn.algolia.com"
+  ],
+  "automation": "Hacker News Search offers this API to programs."
+}

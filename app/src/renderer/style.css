@@ -1,0 +1,87 @@
+:root {
+  --ink: #101013; --lime: #ddff00; --blue: #304af5; --paper: #fffef8;
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; user-select: none; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+#friend {
+  position: absolute; right: 0; bottom: 0; width: 150px; height: 130px; border-radius: 40px;
+  transform-origin: 100% 100%; transform: scale(.68); transition: transform .3s cubic-bezier(.2, 1.5, .4, 1), rotate .2s ease-out;
+  touch-action: none;
+}
+/* A line around a picture looks broken, so with the keyboard Zap leans over instead. */
+#friend:focus-visible { outline: none; rotate: -4deg; }
+#friend svg { display: block; overflow: visible; pointer-events: none; transform-origin: 50% 90%; }
+body[data-phase="idle"] #friend svg { animation: breathe 3.4s ease-in-out infinite; }
+body:not([data-phase="idle"]) #friend { transform: scale(1); }
+body[data-phase="notice"] #friend svg { animation: hop .5s ease-out; }
+body[data-phase="thinking"] #friend svg, body[data-phase="idle"][data-working] #friend svg { animation: sway 1.4s ease-in-out infinite; }
+
+/* New results. It sits by Zap's head, and presses go through to Zap. */
+#news { position: absolute; right: 4px; bottom: 74px; min-width: 24px; height: 24px; padding: 0 6px; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; line-height: 19px; text-align: center; pointer-events: none; animation: pop .26s cubic-bezier(.2, 1.4, .4, 1); }
+body:not([data-phase="idle"]) #news { bottom: 112px; }
+
+#bubble { position: absolute; right: 76px; bottom: 142px; width: 390px; transform-origin: 80% 100%; animation: pop .26s cubic-bezier(.2, 1.4, .4, 1); }
+/* The body of the balloon art ends 78% of the way down. The tail hangs below the content. */
+#balloon svg { position: absolute; inset: 0; width: 100%; height: 128%; overflow: visible; }
+#balloon path { vector-effect: non-scaling-stroke; }
+#content { position: relative; display: flex; flex-direction: column; padding: 30px 34px 20px 32px; }
+#content > * { flex: none; }
+/* All of it has to fit above Zap. When the user writes a lot, the answer gives way. */
+#content:has(> #form:not([hidden])) { max-height: 408px; }
+/* The corners of the balloon grow with its height. */
+#content:has(#line:not([hidden], .brief)) { padding: 40px 36px 24px 34px; }
+#top { display: flex; justify-content: space-between; font-size: 13px; }
+#flows { flex: none; height: 24px; margin: -3px 2px -3px 10px; padding: 0 10px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--lime); font-size: 12px; font-weight: 700; white-space: nowrap; }
+#who { margin-left: auto; padding-left: 10px; color: #5b5d66; }
+#status { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--blue); font-size: 13px; font-weight: 700; }
+#question { margin: 4px 0 0; font-size: 13px; color: #5b5d66; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#content > #line { flex: 0 1 auto; min-height: 0; }
+#line { margin: 6px 0 12px; font-size: 15px; line-height: 1.5; max-height: 224px; overflow-y: auto; overflow-wrap: anywhere; word-break: keep-all; user-select: text; }
+#line.brief { margin-top: 4px; font-size: 18px; line-height: 1.45; font-weight: 700; letter-spacing: -.02em; }
+#line.more { mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+#line .gap { margin-top: 8px; }
+#line .title { font-weight: 700; }
+#line .item { position: relative; margin-top: 4px; padding-left: 16px; }
+#line .item::before { content: attr(data-mark); position: absolute; left: 2px; font-weight: 700; }
+#line .item:not([data-mark="•"]) { padding-left: 24px; }
+#line .inner { margin-left: 16px; }
+#line code { padding: 0 4px; font: .9em ui-monospace, Consolas, monospace; background: #eeede4; border-radius: 4px; }
+#line .link { display: inline; color: var(--blue); text-align: left; text-decoration: underline; text-underline-offset: 2px; user-select: text; }
+#resume { align-self: flex-start; max-width: 100%; margin: -4px 0 12px; overflow: hidden; color: var(--blue); font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+#form { display: flex; align-items: flex-end; gap: 8px; margin: 0; }
+#message { flex: 1; min-width: 0; min-height: 36px; max-height: 136px; field-sizing: content; padding: 6px 13px; font: inherit; line-height: 20px; overflow-wrap: anywhere; resize: none; color: inherit; background: #fff; border: 2px solid var(--ink); border-radius: 18px; }
+#message::-webkit-scrollbar { width: 11px; }
+#message::-webkit-scrollbar-track { margin: 12px 0; }
+#message::-webkit-scrollbar-thumb { background: #b9bac2 content-box; border: 0 solid transparent; border-width: 0 5px 0 0; border-radius: 6px; }
+#message::placeholder { color: #6b6d75; }
+#action, #close { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border: 2.5px solid var(--ink); border-radius: 50%; background: #fff; box-shadow: 1px 2px 0 var(--ink); }
+#action { background: var(--lime); }
+#action.empty { background: #fff; border-color: #b9bac2; box-shadow: none; color: #8a8c96; }
+#choose h1, #ask h1 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+#choose p, #ask p { margin: 4px 0 0; font-size: 13px; }
+#choose div, #ask div { display: flex; align-items: center; gap: 16px; margin: 10px 0; font-size: 13px; font-weight: 700; }
+.pick { padding: 6px 14px; background: var(--lime); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 1px 2px 0 var(--ink); }
+.pick.plain { background: #fff; }
+#ask-about { font-weight: 700; overflow-wrap: anywhere; max-height: 84px; overflow-y: auto; }
+#ask-note { padding: 7px 11px; font-size: 13px; line-height: 1.45; color: #101013; background: #eeeef1; border-radius: 10px; word-break: keep-all; overflow-wrap: anywhere; }
+#ask-host { color: #5b5d66; white-space: pre-line; }
+#close { position: absolute; right: -4px; top: -6px; }
+#bubble button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Beside Zap, in the space under the speech bubble. */
+#peek { position: absolute; left: 16px; bottom: 5px; width: 194px; height: 122px; padding: 0; background: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 2px 3px 0 var(--ink); overflow: hidden; animation: pop .26s ease-out; }
+#peek img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+#peek::after { content: ""; position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 7px; background: var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101013' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6'/%3E%3C/svg%3E") center / 14px no-repeat; opacity: 0; transition: opacity .12s; }
+#peek:hover::after, #peek:focus-visible::after { opacity: 1; }
+
+@keyframes pop { from { transform: scale(.7); opacity: 0; } }
+@keyframes breathe { 50% { transform: translateY(-2px) scale(1.02, .985); } }
+@keyframes hop { 25% { transform: scale(1.1, .86); } 60% { transform: translateY(-16px) scale(.95, 1.07); } }
+@keyframes sway { 50% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

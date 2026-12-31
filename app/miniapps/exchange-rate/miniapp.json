@@ -1,0 +1,58 @@
+{
+  "version": "1.0.0",
+  "title": {
+    "en": "Exchange rate",
+    "ko": "환율 계산"
+  },
+  "summary": {
+    "en": "Converts an amount at the latest reference rate.",
+    "ko": "최근 기준 환율로 금액을 바꿔 줘요."
+  },
+  "runs": "code",
+  "sites": [
+    "frankfurter.dev"
+  ],
+  "inputs": [
+    {
+      "name": "amount",
+      "type": "number",
+      "label": {
+        "en": "Amount (1 if left out)",
+        "ko": "금액 (안 적으면 1)"
+      }
+    },
+    {
+      "name": "from",
+      "type": "choice",
+      "options": [
+        "USD",
+        "EUR",
+        "JPY",
+        "KRW",
+        "GBP",
+        "CNY"
+      ],
+      "label": {
+        "en": "From (USD if left out)",
+        "ko": "바꿀 돈 (안 고르면 USD)"
+      }
+    },
+    {
+      "name": "to",
+      "type": "choice",
+      "options": [
+        "KRW",
+        "USD",
+        "EUR",
+        "JPY",
+        "GBP",
+        "CNY"
+      ],
+      "label": {
+        "en": "To (KRW if left out)",
+        "ko": "받을 돈 (안 고르면 KRW)"
+      }
+    }
+  ],
+  "automation": "Frankfurter is a public API made for programs."
+}

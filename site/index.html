@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zap | Say the word. Zap's on it.</title>
+<meta name="description" content="No window to open, no app to switch to. Tell the little bolt in the corner of your Mac what you need. A free test version for Macs with Apple silicon.">
+<meta property="og:title" content="Zap">
+<meta property="og:description" content="Say the word. Zap's on it.">
+<meta property="og:image" content="https://agent.kikizap.com/zap.png">
+<meta name="theme-color" content="#0c0d16">
+<link rel="icon" href="zap.png">
+<style>
+:root{--night:#0c0d16;--panel:#171925;--ink:#f3f4fa;--soft:#b4b8cc;--line:#ffffff1f;--lime:#ddff00;--black:#101013;--blue:#304af5;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--night);color:var(--ink);font:17px/1.6 "Avenir Next","Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.012em;overflow-x:hidden}
+:lang(ko) body{word-break:keep-all}
+a{color:inherit}button,input{font:inherit;color:inherit;letter-spacing:inherit}button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #8da0ff;outline-offset:3px;border-radius:8px}
+.wrap{width:min(1160px,100% - 48px);margin-inline:auto}
+header{display:flex;align-items:center;gap:22px;height:76px;font-weight:650;font-size:15.5px}
+header b{margin-right:auto;font-size:27px;font-weight:800;letter-spacing:-.055em}
+header a{text-decoration:none;color:var(--soft)}header a:hover{color:var(--ink)}
+.lang{display:flex;padding:3px;border:1px solid var(--line);border-radius:11px}.lang button{padding:4px 11px;border-radius:8px;color:var(--soft)}.lang [aria-pressed=true]{background:#ffffff24;color:var(--ink)}
+.hero{position:relative;min-height:max(620px,100svh - 76px);padding:clamp(20px,6vh,64px) 0 60px}
+h1{font-size:clamp(54px,9.4vw,132px);line-height:.92;font-weight:800;letter-spacing:-.06em}:lang(ko) h1{line-height:1.03;letter-spacing:-.07em}
+.lead{max-width:27em;margin-top:26px;color:#cfd2e2;font-size:20px;line-height:1.55}
+.get{display:inline-flex;align-items:center;margin-top:30px;padding:16px 27px;border-radius:18px;background:var(--lime);color:var(--black);font-size:19px;font-weight:750;text-decoration:none;transition:transform .15s}.get:hover{transform:translateY(-2px) rotate(-.6deg)}
+.facts{max-width:calc(100% - 480px);margin-top:13px;color:var(--soft);font-size:14.5px}
+.try{max-width:min(560px,100% - 480px);margin-top:52px}.try h2{font-size:15.5px;font-weight:700;color:var(--soft)}.asks{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.asks button{padding:10px 16px;border:1px solid #ffffff38;border-radius:14px;background:#ffffff0d;font-size:15.5px;font-weight:600;text-align:left;line-height:1.4;transition:background .12s,border-color .12s}.asks button:hover,.asks [aria-pressed=true]{border-color:var(--lime);background:#ddff001a}
+.try p{margin-top:11px;color:#9599af;font-size:13.5px}
+.does{display:grid;grid-template-columns:repeat(3,1fr);gap:46px;padding-block:88px 104px}.does h2{font-size:27px;line-height:1.2;font-weight:750;letter-spacing:-.04em}.does p{margin-top:12px;color:var(--soft)}
+kbd{padding:2px 8px;border-radius:7px;background:#ffffff1c;font:inherit;font-size:.92em;white-space:nowrap}
+.start{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px;padding:56px;border-radius:32px;background:var(--lime);color:var(--black)}.start h2,.keep h2,.later h2{font-size:clamp(30px,4vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.05em}.start kbd{background:#1010131c}
+ol{list-style:none;counter-reset:n;display:grid;gap:18px}ol li{counter-increment:n;display:grid;grid-template-columns:42px 1fr;font-weight:600}ol li::before{content:counter(n);font-size:27px;line-height:1.05;font-weight:800;letter-spacing:-.05em}ol a,.start p a{font-weight:750;text-underline-offset:3px}.start p{margin:26px 0 0 42px;font-size:15px}
+.later{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:48px;align-items:center;padding:112px 0 0 56px}.later p{margin-top:16px;color:var(--soft)}.later img{display:none;width:100%;height:auto;border:1px solid var(--line);border-radius:18px;box-shadow:0 40px 90px #0009}:lang(en) .later img[data-only=en],:lang(ko) .later img[data-only=ko]{display:block}
+.keep{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:48px;padding:112px 0 104px 56px}.keep dl{display:grid;gap:22px;max-width:620px}.keep dt{font-weight:750}.keep dd{color:var(--soft)}
+footer{padding-block:30px 60px;border-top:1px solid var(--line);color:var(--soft);font-size:14.5px;display:flex;flex-wrap:wrap;gap:8px 24px}
+[data-only]{display:none}:lang(en) span[data-only=en],:lang(ko) span[data-only=ko]{display:inline}
+
+/* Zap, as he is in the app. */
+#corner{position:absolute;z-index:1;right:clamp(-60px,594px - 50vw,-10px);top:calc(max(620px,100svh - 76px) - 572px);width:480px;height:560px;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif;font-size:15px;line-height:1.45;color:var(--black);letter-spacing:normal}
+#friend{position:absolute;right:0;bottom:0;width:150px;height:130px;border-radius:40px;pointer-events:auto;transform-origin:100% 100%;transform:scale(.72);transition:transform .3s cubic-bezier(.2,1.5,.4,1);filter:drop-shadow(0 0 26px #ddff0052)}#corner.open #friend{transform:none}#friend:hover svg{transform:rotate(-4deg)}
+#friend svg{display:none;width:100%;height:100%;overflow:visible;transform-origin:50% 90%;transition:transform .2s}#friend svg.on{display:block;animation:breathe 3.4s ease-in-out infinite}#friend svg[data-pose=thinking].on{animation:sway 1.4s ease-in-out infinite}
+#bubble{position:absolute;right:76px;bottom:142px;width:390px;pointer-events:auto;transform-origin:80% 100%;animation:pop .26s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 18px 40px #0008)}
+#balloon svg{position:absolute;inset:0;width:100%;height:128%;overflow:visible}#balloon path{vector-effect:non-scaling-stroke}
+#content{position:relative;padding:30px 34px 20px 32px}
+.row{display:flex;justify-content:space-between;font-size:13px}.row b{color:var(--blue)}.row span{color:#5b5d66}
+#asked{margin-top:4px;font-size:13px;color:#5b5d66;min-height:19px}#line{min-height:27px;margin:4px 0 12px;font-size:18px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}#line.long{font-size:15px;font-weight:500;line-height:1.5;letter-spacing:0}
+#say{display:flex;gap:8px}#say input{flex:1;min-width:0;height:36px;padding:0 13px;border:2px solid var(--black);border-radius:18px;background:#fff;outline-offset:2px}#say input::placeholder{color:#6b6d75}#say button{display:grid;place-items:center;flex:none;width:36px;height:36px;border:2.5px solid var(--black);border-radius:50%;background:var(--lime);box-shadow:1px 2px 0 var(--black)}#say svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#sure b{display:block;font-size:18px;letter-spacing:-.02em}#sure strong{display:block;margin-top:3px;font-size:13px}#sure p{margin-top:4px;font-size:13px;color:#5b5d66;white-space:pre-line}#sure div{display:flex;gap:16px;margin:10px 0}#sure button{padding:6px 14px;border:2.5px solid var(--black);border-radius:18px;background:#fff;box-shadow:1px 2px 0 var(--black);font-size:13px;font-weight:700;transition:transform .1s}#sure button:first-child{background:var(--lime)}#sure button.down,#sure button:active{transform:translate(1px,2px);box-shadow:none}
+@keyframes breathe{50%{transform:translateY(-3px) scale(1.015,.99)}}@keyframes sway{50%{transform:rotate(-4deg)}}@keyframes pop{from{transform:scale(.7);opacity:0}}
+@media(max-width:900px){.wrap{width:calc(100% - 40px)}.hero{min-height:0;padding:14px 0 0}#corner{position:relative;right:auto;top:auto;width:auto;height:400px;margin:26px -10px 0}#bubble{right:52px;width:min(390px,100% - 46px)}.does,.start,.later,.keep{grid-template-columns:1fr;gap:30px;padding-inline:0}.start{padding:36px 26px}.does{padding-block:64px}.later,.keep{padding-block:80px 0}.keep{padding-bottom:70px}header .far{display:none}.facts,.try{max-width:none}.try{margin-top:36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><b>Zap</b><a class="far" href="https://github.com/kikizap/zap">GitHub</a><a class="far" href="https://www.youtube.com/@kiki-zap">YouTube</a><span class="lang" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="ko">한국어</button></span></header>
+<main>
+<section class="hero" id="hero">
+  <h1><span data-only="en">Say the word.<br>Zap's on it.</span><span data-only="ko">말 한마디면,<br>잽싸게.</span></h1>
+  <p class="lead"><span data-only="en">No window to open. No app to switch to. Just tell the little bolt in the corner of your Mac, and carry on.</span><span data-only="ko">창을 열 필요도, 앱을 옮겨 다닐 필요도 없어요. 맥 한구석의 작은 번개에게 말하고, 하던 일을 계속하세요.</span></p>
+  <a class="get" id="get" href="https://github.com/kikizap/zap/releases/latest"><span data-only="en">Download for Mac</span><span data-only="ko">Mac용 다운로드</span></a>
+  <p class="facts" id="facts"><span data-only="en">Free test version · Apple silicon, macOS 13 or later · Needs Codex and a ChatGPT account</span><span data-only="ko">무료 시험판 · Apple 실리콘, macOS 13 이상 · Codex와 ChatGPT 계정 필요</span></p>
+  <div class="try"><h2><span data-only="en">Go on, ask</span><span data-only="ko">한번 시켜 보세요</span></h2><div class="asks" id="asks"></div><p><span data-only="en">A replay of Zap's real answers from December 31. Only the waiting is shorter.</span><span data-only="ko">12월 31일에 잽이 실제로 한 답을 다시 보여 드려요. 기다리는 시간은 줄였어요.</span></p></div>
+  <div id="home"><div id="corner">
+    <section id="bubble" hidden aria-label="Zap"><div id="balloon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="390" height="203" viewBox="0 0 390 203" preserveAspectRatio="none">
+    <path fill="#fffef8" stroke="#101013" stroke-width="4" d="M35 14C112 7 279 8 345 12Q380 15 381 48L381 122Q381 154 341 158L284 160Q282 177 303 193Q261 190 244 161C204 164 90 164 43 159Q12 156 10 131Q5 87 10 45Q12 18 35 14Z" stroke-linejoin="round" />
+    </svg></div><div id="content">
+      <div id="talk"><div class="row"><b id="status"></b><span>Codex</span></div><p id="asked"></p><p id="line" aria-live="polite"></p><form id="say"><input maxlength="200" autocomplete="off"><button aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></form></div>
+      <div id="sure" hidden><b></b><strong></strong><p></p><div><button type="button"></button><button type="button"></button></div></div>
+    </div></section>
+    <button id="friend" aria-label="Zap"><svg data-pose="idle" xmlns="http://www.w3.org/2000/svg" width="150" height="130" viewBox="-7 -13 150 130" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="rotate(0 65 51)">
+        <g><path d="M49 38q-22-2-25-13Q17 10 33 14l-5 9" stroke="#fff" stroke-width="18" fill="none"/></g>
+        <g><path d="M83 38q18 7 25-9Q120 15 103 14l1 10" stroke="#fff" stroke-width="18" fill="none"/></g>
+        <path d="M54 10 98 4 76 42 94 39 45 105 53 61 34 65Z" stroke="white" stroke-width="9" fill="none"/>
+        <g><path d="M49 38q-22-2-25-13Q17 10 33 14l-5 9" stroke="#101013" stroke-width="13" fill="none"/><path d="M49 38q-22-2-25-13Q17 10 33 14l-5 9" stroke="#ddff00" stroke-width="6.5" fill="none"/></g>
+        <g><path d="M83 38q18 7 25-9Q120 15 103 14l1 10" stroke="#101013" stroke-width="13" fill="none"/><path d="M83 38q18 7 25-9Q120 15 103 14l1 10" stroke="#ddff00" stroke-width="6.5" fill="none"/></g>
+        <path d="M54 10 98 4 76 42 94 39 45 105 53 61 34 65Z" stroke="#101013" stroke-width="4" fill="#ddff00"/><g><path d="m53 33-1 6m15-8-1 6" stroke="#101013" stroke-width="6.5" fill="none"/></g>
+      <g><path d="M56 44q3 5 7-1" stroke="#101013" stroke-width="3.5" fill="none"/></g>
+        <g><path d="m89 74 14-6m-21 15 16 5" stroke="white" stroke-width="10" fill="none"/><path d="m89 74 14-6m-21 15 16 5" stroke="#304af5" stroke-width="5.8" fill="none"/></g>
+        <g transform="translate(16 61)"><g><g transform="translate(0 0) scale(1)">
+      <path d="M0-12Q0-2 11 0Q1 1 0 13Q-1 1-11 0Q-1-1 0-12Z" stroke="#101013" stroke-width="3" fill="#fff"/>
+    </g></g></g>
+      </g>
+    </svg><svg data-pose="listening" xmlns="http://www.w3.org/2000/svg" width="150" height="130" viewBox="-7 -13 150 130" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="rotate(4 65 51)">
+        <g><path d="M45 39Q25 37 24 24Q21 11 32 16l-4 7" stroke="#fff" stroke-width="18" fill="none"/></g>
+        <g><path d="M82 38Q100 52 107 37Q114 22 103 20l-3 6" stroke="#fff" stroke-width="18" fill="none"/></g>
+        <path d="M54 10 98 4 76 42 94 39 45 105 53 61 34 65Z" stroke="white" stroke-width="9" fill="none"/>
+        <g><path d="M45 39Q25 37 24 24Q21 11 32 16l-4 7" stroke="#101013" stroke-width="13" fill="none"/><path d="M45 39Q25 37 24 24Q21 11 32 16l-4 7" stroke="#ddff00" stroke-width="6.5" fill="none"/></g>
+        <g><path d="M82 38Q100 52 107 37Q114 22 103 20l-3 6" stroke="#101013" stroke-width="13" fill="none"/><path d="M82 38Q100 52 107 37Q114 22 103 20l-3 6" stroke="#ddff00" stroke-width="6.5" fill="none"/></g>
+        <path d="M54 10 98 4 76 42 94 39 45 105 53 61 34 65Z" stroke="#101013" stroke-width="4" fill="#ddff00"/><g><path d="m53 33-1 6m15-8-1 6" stroke="#101013" stroke-width="6.5" fill="none"/></g>
+      <g><path d="M56 44q3 5 7-1" stroke="#101013" stroke-width="3.5" fill="none"/></g>
+        <g><path d="M115 2q7 4 8 12M123 -6Q134 0 135 11" stroke="white" stroke-width="10" fill="none"/><path d="M115 2q7 4 8 12M123 -6Q134 0 135 11" stroke="#304af5" stroke-width="5.8" fill="none"/></g>
+        <g transform="translate(9 62) scale(.93)"><g><g transform="translate(0 0) scale(1)">
+      <path d="M0-12Q0-2 11 0Q1 1 0 13Q-1 1-11 0Q-1-1 0-12Z" stroke="#101013" stroke-width="3" fill="#fff"/>
+    </g></g></g>
+      </g>
+    </svg><svg data-pose="thinking" xmlns="http://www.w3.org/2000/svg" width="150" height="130" viewBox="-7 -13 150 130" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="rotate(-7 65 51)">
+        <g><path d="M44 40Q19 52 29 63Q38 70 53 55l5 2" stroke="#fff" stroke-width="18" fill="none"/></g>
+        <g><path d="M82 44q26 5 19 17q-5 7-11 1l-1-4" stroke="#fff" stroke-width="18" fill="none"/></g>
+        <path d="M54 10 98 4 76 42 94 39 45 105 53 61 34 65Z" stroke="white" stroke-width="9" fill="none"/>
+        <g><path d="M82 44q26 5 19 17q-5 7-11 1l-1-4" stroke="#101013" stroke-width="13" fill="none"/><path d="M82 44q26 5 19 17q-5 7-11 1l-1-4" stroke="#ddff00" stroke-width="6.5" fill="none"/></g>
+        <path d="M54 10 98 4 76 42 94 39 45 105 53 61 34 65Z" stroke="#101013" stroke-width="4" fill="#ddff00"/><g><path d="m54 31-1 5m15-7-1 5" stroke="#101013" stroke-width="6.5" fill="none"/></g>
+      <g><path d="m57 44q3-2 6 0" stroke="#101013" stroke-width="3.5" fill="none"/></g><g fill="white" stroke="#101013" stroke-width="2.4">
+          <circle cx="98" cy="27" r="3.5"/>
+          <circle cx="109" cy="18" r="5.6"/>
+          <circle cx="126" cy="9" r="8"/></g>
+        <path d="M44 40Q19 52 29 63Q38 70 53 55l5 2" stroke="#101013" stroke-width="13" fill="none"/><path d="M44 40Q19 52 29 63Q38 70 53 55l5 2" stroke="#ddff00" stroke-width="6.5" fill="none"/>
+        <g><path d="M26 18l-9-7M23 29l-12 0" stroke="white" stroke-width="10" fill="none"/><path d="M26 18l-9-7M23 29l-12 0" stroke="#304af5" stroke-width="5.8" fill="none"/></g>
+        <g transform="translate(112 81) scale(.64)"><g><g transform="translate(0 0) scale(1)">
+      <path d="M0-12Q0-2 11 0Q1 1 0 13Q-1 1-11 0Q-1-1 0-12Z" stroke="#101013" stroke-width="3" fill="#fff"/>
+    </g></g></g>
+      </g>
+    </svg><svg data-pose="notice" xmlns="http://www.w3.org/2000/svg" width="150" height="130" viewBox="-7 -13 150 130" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="rotate(-9 65 51)">
+        <g><path d="M48 40Q26 48 20 36Q14 22 26 25l1 5" stroke="#fff" stroke-width="18" fill="none"/></g>
+        <g><path d="M82 39Q108 49 115 32Q120 21 110 21l-2 5" stroke="#fff" stroke-width="18" fill="none"/></g>
+        <path d="M54 10 98 4 76 42 94 39 45 105 53 61 34 65Z" stroke="white" stroke-width="9" fill="none"/>
+        <g><path d="M48 40Q26 48 20 36Q14 22 26 25l1 5" stroke="#101013" stroke-width="13" fill="none"/><path d="M48 40Q26 48 20 36Q14 22 26 25l1 5" stroke="#ddff00" stroke-width="6.5" fill="none"/></g>
+        <g><path d="M82 39Q108 49 115 32Q120 21 110 21l-2 5" stroke="#101013" stroke-width="13" fill="none"/><path d="M82 39Q108 49 115 32Q120 21 110 21l-2 5" stroke="#ddff00" stroke-width="6.5" fill="none"/></g>
+        <path d="M54 10 98 4 76 42 94 39 45 105 53 61 34 65Z" stroke="#101013" stroke-width="4" fill="#ddff00"/><g><path d="M51 29l-1 8m16-10-1 8" stroke="#101013" stroke-width="6.5" fill="none"/></g>
+      <g><path d="M55 45a3 3 0 1 1 6 0a3 3 0 1 1-6 0Z" stroke="#101013" stroke-width="3.5" fill="none"/></g>
+        <g><path d="M25 8 16 -2M18 13 5 9M34 3l-3-10" stroke="white" stroke-width="10" fill="none"/><path d="M25 8 16 -2M18 13 5 9M34 3l-3-10" stroke="#304af5" stroke-width="5.8" fill="none"/></g>
+        <g transform="translate(119 64) scale(.8)"><g><g transform="translate(0 0) scale(1)">
+      <path d="M0-12Q0-2 11 0Q1 1 0 13Q-1 1-11 0Q-1-1 0-12Z" stroke="#101013" stroke-width="3" fill="#fff"/>
+    </g></g></g>
+      </g>
+    </svg><svg data-pose="ready" xmlns="http://www.w3.org/2000/svg" width="150" height="130" viewBox="-7 -13 150 130" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="rotate(0 65 51)">
+        <g><path d="M49 38q-22-2-25-13Q17 10 33 14l-5 9" stroke="#fff" stroke-width="18" fill="none"/></g>
+        <g><path d="M83 38q18 7 25-9Q120 15 103 14l1 10" stroke="#fff" stroke-width="18" fill="none"/></g>
+        <path d="M54 10 98 4 76 42 94 39 45 105 53 61 34 65Z" stroke="white" stroke-width="9" fill="none"/>
+        <g><path d="M49 38q-22-2-25-13Q17 10 33 14l-5 9" stroke="#101013" stroke-width="13" fill="none"/><path d="M49 38q-22-2-25-13Q17 10 33 14l-5 9" stroke="#ddff00" stroke-width="6.5" fill="none"/></g>
+        <g><path d="M83 38q18 7 25-9Q120 15 103 14l1 10" stroke="#101013" stroke-width="13" fill="none"/><path d="M83 38q18 7 25-9Q120 15 103 14l1 10" stroke="#ddff00" stroke-width="6.5" fill="none"/></g>
+        <path d="M54 10 98 4 76 42 94 39 45 105 53 61 34 65Z" stroke="#101013" stroke-width="4" fill="#ddff00"/><g><path d="M48 40l5-6 3 5m6-1 5-6 3 5" stroke="#101013" stroke-width="4.4" fill="none"/></g>
+      <g><path d="M56 44q3 5 7-1" stroke="#101013" stroke-width="3.5" fill="none"/></g>
+        <g><path d="m89 74 14-6m-21 15 16 5" stroke="white" stroke-width="10" fill="none"/><path d="m89 74 14-6m-21 15 16 5" stroke="#304af5" stroke-width="5.8" fill="none"/></g>
+        <g transform="translate(16 61)"><g><g transform="translate(0 0) scale(1)">
+      <path d="M0-12Q0-2 11 0Q1 1 0 13Q-1 1-11 0Q-1-1 0-12Z" stroke="#101013" stroke-width="3" fill="#fff"/>
+    </g></g></g>
+        <g transform="translate(120 49) scale(0.58)">
+      <path d="M0-12Q0-2 11 0Q1 1 0 13Q-1 1-11 0Q-1-1 0-12Z" stroke="#101013" stroke-width="3" fill="#ddff00"/>
+    </g>
+      </g>
+    </svg></button>
+  </div></div>
+</section>
+<section class="does">
+  <div><h2><span data-only="en">From wherever you are</span><span data-only="ko">하던 일 그대로</span></h2><p><span data-only="en">Whatever app you're in, press <kbd>Option Shift Space</kbd>. Ask, get your answer, and you never left.</span><span data-only="ko">어떤 앱을 쓰고 있든 <kbd>Option Shift Space</kbd>. 묻고, 답을 듣고, 바로 하던 일로 돌아가세요.</span></p></div>
+  <div><h2><span data-only="en">Works in plain sight</span><span data-only="ko">눈앞에서 일해요</span></h2><p><span data-only="en">When Zap uses a website, a small preview shows you where it is. Click it to take over. It asks before steps that look like buying, sending or deleting.</span><span data-only="ko">웹사이트에서 일할 때는 작은 미리보기로 보여 줘요. 누르면 바로 이어받을 수 있고, 구매나 전송, 삭제로 보이는 단계에서는 먼저 물어봐요.</span></p></div>
+  <div><h2><span data-only="en">Say it once. It keeps going.</span><span data-only="ko">한 번 말하면, 매일 알아서</span></h2><p><span data-only="en">“Every weekday at 8, send the top stories to my iPhone.” Say yes, and that's the last time you think about it.</span><span data-only="ko">“평일 아침 8시마다 인기 글 보내 줘.” 허락 한 번이면 끝. 다음부터는 신경 쓰지 않아도 돼요.</span></p></div>
+</section>
+<section class="start">
+  <h2><span data-only="en">Your first zap</span><span data-only="ko">잽과 첫 인사</span></h2>
+  <div><ol>
+    <li><span><span data-only="en">Install <a href="https://openai.com/codex/">Codex</a> or the ChatGPT app and sign in with your ChatGPT account. Zap thinks with it, on your plan.</span><span data-only="ko"><a href="https://openai.com/codex/">Codex</a>나 ChatGPT 앱을 설치하고 ChatGPT 계정으로 로그인하세요. 잽은 쓰고 계신 요금제를 그대로 이용해요.</span></span></li>
+    <li><span><span data-only="en">Open the file you downloaded and drag Zap to Applications.</span><span data-only="ko">다운로드한 파일을 열고 잽을 응용 프로그램 폴더로 옮기세요.</span></span></li>
+    <li><span><span data-only="en">Open Zap. It shows up in the bottom-right corner of your screen.</span><span data-only="ko">잽을 실행하면 화면 오른쪽 아래에 나타나요.</span></span></li>
+    <li><span><span data-only="en">Click it, or press <kbd>Option Shift Space</kbd>, and say what you need.</span><span data-only="ko">잽을 클릭하거나 <kbd>Option Shift Space</kbd>를 누르고, 편하게 말을 거세요.</span></span></li>
+  </ol>
+  <p><span data-only="en">Zap is an early test version and makes mistakes, so keep an eye on anything important. <a href="https://github.com/kikizap/zap/issues">Tell us what broke</a>.</span><span data-only="ko">아직 시험판이라 실수할 수 있어요. 중요한 일은 직접 확인해 주시고, 이상한 점은 <a href="https://github.com/kikizap/zap/issues">알려 주세요</a>.</span></p></div>
+</section>
+<section class="later">
+  <div><h2><span data-only="en">Look back when you feel like it</span><span data-only="ko">돌아보고 싶을 땐, 한눈에</span></h2><p><span data-only="en">Everything you hand over lines up on a calendar, with its results. Most days you won't need to open it.</span><span data-only="ko">맡긴 일과 결과는 달력에 차곡차곡 쌓여요. 평소에는 열지 않아도 괜찮아요.</span></p></div>
+  <div><img data-only="en" src="dashboard-en.webp" width="1800" height="1125" loading="lazy" alt="Zap's dashboard with a week of example workflows and their results"><img data-only="ko" src="dashboard-ko.webp" width="1800" height="1125" loading="lazy" alt="예시 일정과 결과를 채운 잽 대시보드"></div>
+</section>
+<section class="keep">
+  <h2><span data-only="en">Where your data goes</span><span data-only="ko">내 정보는<br>이렇게 다뤄요</span></h2>
+  <dl>
+    <div><dt><span data-only="en">Talks, results and settings</span><span data-only="ko">대화와 결과, 설정</span></dt><dd><span data-only="en">Saved on your Mac. Zap has no server, and we don't collect how you use it.</span><span data-only="ko">내 맥에 저장해요. 잽은 따로 서버를 두지 않고, 사용 기록도 모으지 않아요.</span></dd></div>
+    <div><dt><span data-only="en">What you ask</span><span data-only="ko">잽에게 부탁한 내용</span></dt><dd><span data-only="en">Goes to OpenAI through your own Codex, along with the pages Zap works on and what's on the dashboard while you talk there.</span><span data-only="ko">내 맥에 설치된 Codex를 통해 OpenAI로 보내요. 잽이 작업하는 웹페이지와, 대시보드에서 대화할 때 보고 있던 화면의 내용도 함께 보내요.</span></dd></div>
+    <div><dt><span data-only="en">Passwords</span><span data-only="ko">비밀번호</span></dt><dd><span data-only="en">Hidden, even from the AI. Saved accounts are encrypted, with the key kept in your Mac's keychain.</span><span data-only="ko">AI에게도 보여 주지 않아요. 저장한 계정은 암호화하고, 암호를 푸는 열쇠는 맥 키체인에 보관해요.</span></dd></div>
+  </dl>
+</section>
+</main>
+<footer><span>© 2026 <a href="https://kikizap.com/">Kikizap</a></span><span data-only="en">Not made or endorsed by OpenAI or Apple.</span><span data-only="ko">OpenAI, Apple과는 관계없는 앱이에요.</span></footer>
+</div>
+<script>
+// What Zap really said when it was asked, on December 31, 2026.
+const words={
+en:{title:"Zap | Say the word. Zap's on it.",ready:'Ready when you are',busy:'Thinking',done:'All yours',hello:"Hi, what's up?",box:'Ask Zap anything',only:"I'm only a taste of Zap here. Take me home to your Mac and I'll really do it.",list:[
+ {ask:"What's the weather in New York today?",steps:['Opening api.open-meteo.com'],answer:'New York is cloudy today, around 31–43°F, with no rain or snow expected.'},
+ {ask:"What's the top story on Hacker News?",steps:['Opening hn.algolia.com'],answer:'Top story: “Ask HN: Is requiring Full Disk Access for a coding test normal now?” (1,129 points).'},
+ {ask:'Every weekday at 8, send the top Hacker News stories to my iPhone',sure:['Should I run this on schedule?','“Weekdays 8:00 AM”','Hacker News top 5\n→ Alert my iPhone (if it works)','Go ahead',"Don't"],answer:"I'll send the top Hacker News stories to your iPhone every weekday at 8:00 AM.",no:"Okay, I won't schedule it."}]},
+ko:{title:'잽 | 말 한마디면, 잽싸게',ready:'말씀만 하세요',busy:'생각하고 있어요',done:'다 됐어요',hello:'네, 불렀어요?',box:'무엇을 해 줄까요?',only:'여기서는 맛보기만 할 수 있어요. 맥에 데려가 주시면 진짜로 해 드릴게요.',list:[
+ {ask:'오늘 서울 날씨 어때?',steps:['api.open-meteo.com 여는 중'],answer:'서울은 지금 0도이고, 오늘은 -8~1도예요. 비가 올 확률이 높으니 우산 챙기세요.'},
+ {ask:'해커 뉴스 1위 글이 뭐야?',steps:['hn.algolia.com 여는 중'],answer:'1위 글은 “Ask HN: 코딩 테스트에 전체 디스크 접근 권한을 요구하는 게 요즘 흔한가요?”예요 (1,129점).'},
+ {ask:'평일 아침 8시마다 해커 뉴스 인기 글을 아이폰으로 보내 줘',sure:['이렇게 예약할까요?','“평일 오전 8:00”','해커뉴스 인기 글 5개\n→ 아이폰에 알리기 (성공하면)','진행해 줘','하지 마'],answer:'평일 오전 8시에 해커 뉴스 인기 글을 아이폰으로 보내도록 설정했어요.',no:'알겠어요. 예약하지 않을게요.'}]}};
+const $=s=>document.querySelector(s),html=document.documentElement,corner=$('#corner'),box=$('#say input'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,small=matchMedia('(max-width: 900px)');
+let run=0,at=0,auto=true,away=false,choose;
+const t=()=>words[html.lang],wait=ms=>new Promise(r=>setTimeout(r,calm?Math.min(ms,60):ms)),pose=n=>document.querySelectorAll('#friend svg').forEach(s=>s.classList.toggle('on',s.dataset.pose===n));
+const line=(text,long)=>{$('#line').textContent=text;$('#line').classList.toggle('long',!!long)};
+const fold=()=>{run++;corner.classList.remove('open');$('#bubble').hidden=true;pose('idle');mark()};
+const mark=n=>document.querySelectorAll('#asks button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+function open(){corner.classList.add('open');$('#bubble').hidden=false;$('#sure').hidden=true;$('#talk').hidden=false;$('#status').textContent=t().ready;$('#asked').textContent='';line(t().hello);box.value='';pose('listening')}
+/** Plays one request the way it went. `by` is whether the visitor asked for it. */
+async function play(n,by){const me=++run,live=()=>me===run,one=t().list[n];auto=!by&&auto;open();mark(n);await wait(by?250:900);
+ for(let i=1;i<=one.ask.length&&live();i++){box.value=one.ask.slice(0,i);box.scrollLeft=9999;await wait(by?16:30)}
+ await wait(380);if(!live())return;box.value='';$('#asked').textContent=one.ask;$('#status').textContent=t().busy;line('…');pose('thinking');await wait(800);
+ for(const step of one.steps||[]){if(!live())return;line(step);await wait(1300)}
+ let yes=true;
+ if(one.sure&&live()){const [title,about,host,go,no]=one.sure,[b,s,p]=$('#sure').children,[y,x]=$('#sure').querySelectorAll('button');b.textContent=title;s.textContent=about;p.textContent=host;y.textContent=go;x.textContent=no;$('#talk').hidden=true;$('#sure').hidden=false;pose('notice');
+  const picked=new Promise(r=>{choose=r});if(!by)wait(2600).then(async()=>{if(live()&&auto){y.classList.add('down');await wait(260);y.classList.remove('down');choose(true)}});yes=await picked;if(!live())return;$('#sure').hidden=true;$('#talk').hidden=false;line('…');pose('thinking');await wait(600)}
+ if(!live())return;const answer=yes?one.answer:one.no;for(let i=1;i<=answer.length&&live();i+=3){line(answer.slice(0,i+2),answer.length>72);await wait(22)}
+ if(!live())return;$('#status').textContent=t().done;pose('ready');await wait(1500);if(!live())return;pose('idle');if(auto){await wait(3200);if(live()&&auto)play(at=(n+1)%t().list.length)}}
+$('#sure').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>choose&&choose(i===0));
+$('#friend').onclick=()=>{auto=false;if(corner.classList.contains('open'))return fold();run++;open();if(!small.matches)box.focus()};
+$('#say').onsubmit=async e=>{e.preventDefault();const asked=box.value.trim();if(!asked)return;auto=false;const same=t().list.findIndex(o=>o.ask===asked);if(same>=0)return play(same,true);const me=++run;mark();box.value='';$('#asked').textContent=asked;$('#status').textContent=t().busy;line('…');pose('thinking');await wait(900);if(me!==run)return;$('#status').textContent=t().done;line(t().only);pose('ready');$('#get').animate([{transform:'none'},{transform:'scale(1.06) rotate(-1.5deg)'},{transform:'none'}],{duration:500,iterations:2})};
+box.onfocus=()=>{if(auto){auto=false;run++;open()}};
+document.addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code==='Space'){e.preventDefault();if(!away)return $('#friend').click();auto=false;run++;open();box.focus()}else if(e.key==='Escape'&&corner.classList.contains('open')){auto=false;fold()}});
+// Nobody is watching once he is scrolled away, so he stops, and starts that request again when he is back.
+new IntersectionObserver(([e])=>{const was=away;away=!e.isIntersecting;if(auto&&away!==was)away?run++:play(at)}).observe(corner);
+function speak(lang,keep){html.lang=lang;document.title=t().title;document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));box.placeholder=t().box;box.setAttribute('aria-label',t().box);$('#asks').replaceChildren(...t().list.map((o,n)=>Object.assign(document.createElement('button'),{type:'button',textContent:o.ask,onclick:()=>{auto=false;play(n,true);if(small.matches)$('#home').scrollIntoView({block:'center'})}})));if(keep)try{localStorage.lang=lang}catch{}auto=true;play(at=0)}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>speak(b.dataset.lang,true));
+let kept;try{kept=localStorage.lang}catch{}speak(kept==='ko'||kept==='en'?kept:navigator.language.startsWith('ko')?'ko':'en');
+// The newest file, by name. Without an answer the button leads to the list of releases.
+fetch('https://api.github.com/repos/kikizap/zap/releases/latest').then(r=>r.ok?r.json():0).then(r=>{const f=r&&r.assets.find(a=>a.name.endsWith('.dmg'));if(!f)return;$('#get').href=f.browser_download_url;document.querySelectorAll('#facts span').forEach(s=>{s.textContent=`${r.tag_name} · ${Math.round(f.size/1e6)} MB · ${s.textContent}`})}).catch(()=>{});
+</script>
+</body>
+</html>

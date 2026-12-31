@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' ws://localhost:*">
+  <title>Zap</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <section id="bubble" hidden>
+    <div id="balloon" aria-hidden="true"></div>
+    <div id="content" data-solid>
+      <div id="top"><span id="status" role="status"></span><span id="who"></span><button id="flows" type="button"></button></div>
+      <p id="question"></p>
+      <div id="line" aria-live="polite"></div>
+      <button id="resume" type="button" hidden></button>
+      <form id="form">
+        <textarea id="message" rows="1" maxlength="8000"></textarea>
+        <button id="action" type="submit"></button>
+      </form>
+      <div id="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-about ask-note" hidden>
+        <h1 id="ask-title"></h1>
+        <p id="ask-about"></p>
+        <p id="ask-host"></p>
+        <p id="ask-note"></p>
+        <div>
+          <button id="ask-always" class="pick" type="button"></button>
+          <button id="ask-yes" class="pick" type="button"></button>
+          <button id="ask-no" class="pick plain" type="button"></button>
+        </div>
+      </div>
+      <div id="choose" hidden>
+        <h1 id="choose-title"></h1>
+        <p id="choose-about"></p>
+        <div>
+          <button id="choose-codex" class="pick" type="button">Codex</button>
+          <button id="choose-claude" class="pick" type="button">Claude Code</button>
+        </div>
+      </div>
+    </div>
+    <button id="close" type="button" data-solid></button>
+  </section>
+  <button id="peek" type="button" data-solid hidden><img alt="" draggable="false"></button>
+  <button id="friend" type="button" data-solid></button>
+  <span id="news" aria-hidden="true" hidden></span>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

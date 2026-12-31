@@ -1,0 +1,89 @@
+/* The talk opens between the menu and the page, right beside Zap. */
+#workspace { position: relative }
+#workspace.talking { grid-template-columns: 78px 372px minmax(0, 1fr) }
+#workspace.talking.wide { grid-template-columns: 78px minmax(0, 1fr) 0 } #workspace.wide > .page { visibility: hidden }
+
+/* Closed, Zap stands at the foot of the menu, with the same picture as on the desktop. */
+.talk-zap { position: absolute; z-index: 5; left: 5px; bottom: 14px; width: 68px; height: 62px; border-radius: 22px }
+.talk-zap > i, .buddy > button { transform-origin: 50% 90%; transition: transform .2s cubic-bezier(.2, 1.5, .4, 1) } .talk-zap:hover > i, .buddy > button:hover { transform: scale(1.09) rotate(-3deg) }
+/* No line around the picture. With the keyboard he leans over instead, as on the desktop. */
+.talk-zap:focus-visible, .buddy > button:focus-visible { outline: none } .talk-zap:focus-visible > i, .buddy > button:focus-visible { transform: scale(1.09) rotate(-6deg) }
+.talk-zap > i { display: block; width: 68px; height: 59px; filter: drop-shadow(0 0 12px #ddff0059) }
+.talk-zap svg, .buddy > button svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; transform-origin: 50% 90%; animation: talk-breathe 3.4s ease-in-out infinite }
+[data-working] > i > svg, .buddy > button[data-working] svg { animation: talk-sway 1.4s ease-in-out infinite }
+.talk-zap > span { position: absolute; left: calc(100% + 4px); bottom: 16px; padding: 7px 12px; border-radius: 11px; background: white; color: var(--black); font-size: 13.5px; font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s }
+.talk-zap:hover > span, .talk-zap:focus-visible > span, .talk-zap[data-news] > span { opacity: 1 }
+.talk-zap > em { position: absolute; top: -4px; right: 0; min-width: 21px; height: 21px; border-radius: 11px; background: #e5483d; color: white; font-size: 12.5px; font-style: normal; font-weight: 750; line-height: 21px; text-align: center }
+
+.talk-panel { position: relative; display: flex; flex-direction: column; min-width: 0; height: 100dvh; border-right: 1px solid var(--line); background: #11131f }
+.talk-panel[hidden], .talk-zap[hidden], .talk-panel [hidden] { display: none }
+.talk-panel.opening { animation: talk-slide .26s cubic-bezier(.2, .9, .3, 1) } .talk-panel.opening .buddy > button { animation: talk-hop .45s cubic-bezier(.2, 1.4, .4, 1) }
+.talk-panel > header { flex: none; display: flex; align-items: center; gap: 2px; height: 58px; padding: 0 10px 0 18px; border-bottom: 1px solid var(--line) }
+.talk-panel h2 { flex: 1; min-width: 0; margin-right: 6px; overflow: hidden; font-size: 16px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap }
+.talk-panel > header button { width: 36px; height: 36px; border-radius: 11px; color: var(--secondary) } .talk-panel > header button:not(:disabled):hover { background: #ffffff17; color: var(--ink) }
+.talk-panel > header button:disabled { opacity: .35 } .talk-panel > header button[aria-pressed="true"] { background: #ffffff1f; color: var(--ink) }
+.talk-panel[data-show="now"] .old-talks, .talk-panel[data-show="old"] .talk-now { display: none }
+.talk-now { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0 }
+
+.thread { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 18px 18px 8px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #ffffff38 transparent; font-size: 15px; user-select: text }
+.thread > :first-child { margin-top: auto } .thread > * { flex: none; animation: talk-rise .25s ease-out } .thread > .still { animation: none }
+.thread .me { align-self: flex-end; max-width: 84%; padding: 9px 14px; border-radius: 18px 18px 5px 18px; background: #343b63; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere }
+.thread .it { max-width: 100%; color: #e6e8f3; line-height: 1.55; overflow-wrap: anywhere } .thread .it strong { color: var(--ink); font-weight: 700 }
+.thread .bad { display: flex; align-items: flex-start; gap: 8px; color: var(--red) } .thread .bad > .icon { margin-top: 3px }
+.thread .gap { margin-top: 9px } .thread .title { font-weight: 700 }
+.thread .item { position: relative; margin-top: 4px; padding-left: 16px } .thread .item::before { content: attr(data-mark); position: absolute; left: 2px; font-weight: 700 } .thread .item:not([data-mark="•"]) { padding-left: 24px } .thread .inner { margin-left: 16px }
+.thread code { padding: 1px 5px; border-radius: 5px; background: #ffffff1f; font: .9em ui-monospace, Consolas, monospace }
+.thread .link { display: inline; height: auto; padding: 0; color: #aab8ff; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; white-space: normal; user-select: text }
+.thread .mark { align-self: center; color: var(--secondary); font-size: 13px; font-weight: 600 }
+.steps { display: grid; gap: 7px; color: var(--secondary); font-size: 14px; font-weight: 600 } .steps > div { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere } .steps .icon { flex: none; color: var(--lime) } .steps .now { color: var(--ink) }
+.talk-panel .i-spin { animation: talk-turn 1s linear infinite }
+.thread .peek { align-self: flex-start; width: 210px; height: 131px; overflow: hidden; padding: 0; border: 1px solid var(--edge); border-radius: 14px } .thread .peek:hover { border-color: var(--lime) } .thread .peek img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top }
+
+.beginning { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px } .beginning .it { margin: 4px 0 5px }
+.beginning .idea { justify-content: flex-start; height: auto; min-height: 42px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 14px; background: #ffffff0f; font-size: 14.5px; font-weight: 600; text-align: left; white-space: normal } .beginning .idea:hover { background: #ffffff21 }
+.beginning .resume { justify-content: flex-start; gap: 12px; height: auto; padding: 11px 14px; border: 1px dashed #ffffff4d; border-radius: 16px; text-align: left } .beginning .resume:hover { border-color: var(--lime); background: #ffffff14 } .beginning .resume .icon { color: var(--lime) }
+.beginning .resume > div, .made > div { flex: 1; min-width: 0 } .talk-panel :is(.resume, .made, .talk-row) :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.talk-panel :is(.resume, .made, .talk-row) b { font-size: 14.5px; font-weight: 650 } .talk-panel :is(.resume, .made, .talk-row, .step) small { color: var(--secondary); font-size: 13px; font-weight: 500 }
+.made { justify-content: flex-start; gap: 12px; width: 100%; height: auto; padding: 12px; border: 1px solid var(--edge); border-radius: 18px; background: #1f2333; text-align: left } .made:hover { background: #292e44 } .made .art { width: 40px; height: 40px; border-radius: 12px }
+
+.offer { max-width: 440px; padding: 15px; border: 1px solid var(--lime); border-radius: 20px; background: #1f2333; box-shadow: 0 0 34px #ddff0024 }
+.offer h3 { margin: 0 0 11px; font-size: 16px; font-weight: 750; letter-spacing: -.03em }
+.offer .plan { display: grid; gap: 14px } .offer .step { position: relative; display: flex; align-items: center; gap: 11px; font-size: 14.5px; font-weight: 650 } .offer .step > div { min-width: 0; overflow-wrap: anywhere } .offer .step small { display: block; white-space: pre-line } .offer .step small:empty { display: none }
+.offer .step + .step::before { content: ""; position: absolute; left: 15px; top: -13px; width: 3px; height: 12px; background: repeating-linear-gradient(var(--lime) 0 4px, transparent 4px 7px) }
+.offer .art { flex: none; align-self: flex-start; width: 33px; height: 33px; border-width: 1.25px; border-radius: 10px }
+.offer .what { max-height: 180px; overflow: auto; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere } .offer .where { margin-top: 4px; color: var(--secondary); font-size: 13.5px; white-space: pre-line; overflow-wrap: anywhere }
+.offer .note { margin-top: 11px; padding: 9px 12px; border-radius: 12px; background: #ffffff12; font-size: 13px; line-height: 1.5 }
+.offer .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px } .offer .btn { flex: none; justify-content: center; width: auto; height: 40px; min-height: 40px; padding: 0 17px; border-radius: 12px } .offer .primary { flex: 1 0 auto }
+
+/* Zap stands on the box to write in. */
+.buddy { position: relative; z-index: 1; flex: none; display: flex; align-items: flex-end; margin: 0 14px -9px 6px; font-size: 13.5px; font-weight: 700; color: #d6d9e8; pointer-events: none }
+.buddy > button { flex: none; width: 104px; height: 90px; padding: 0; border-radius: 28px; filter: drop-shadow(0 0 18px #ddff0059); pointer-events: auto } .buddy > span { padding: 0 0 24px 6px } .buddy > small { margin-left: auto; padding: 0 4px 24px 0; color: var(--secondary); font-size: 13px; font-weight: 600 }
+.talk-now form { position: relative; flex: none; margin: 0 14px 14px; padding: 8px; border: 1px solid #ffffff42; border-radius: 20px; background: #0f111b } .talk-now form:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px #8da0ff33 }
+.talk-now textarea { display: block; width: 100%; min-height: 36px; max-height: 136px; field-sizing: content; padding: 8px 46px 8px 8px; font-size: 15px; line-height: 20px; outline: 0; overflow-wrap: anywhere; resize: none; scrollbar-width: thin } .talk-now textarea::placeholder { color: #9094aa }
+.talk-now .send { position: absolute; right: 8px; bottom: 8px; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: #ffffff17; color: #8b8fa6 } .talk-now .send[data-on] { background: var(--lime); color: var(--black) }
+.about { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 28px; margin: 0 0 2px; padding: 0 5px 0 9px; border-radius: 9px; background: #ffffff14; color: #d6d9e8; font-size: 13px; font-weight: 650 } .about > i { flex: none } .about > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .about button { flex: none; width: 21px; height: 21px; padding: 0; border-radius: 6px; color: var(--secondary) } .about button:hover { background: #ffffff24; color: var(--ink) }
+
+.old-talks { flex: 1; min-height: 0; padding: 8px 10px 16px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #ffffff38 transparent }
+.old-talks .since { padding: 14px 10px 5px; color: var(--secondary); font-size: 13px; font-weight: 650 } .old-talks .none { padding: 14px 10px; color: var(--secondary); font-size: 14px }
+.talk-row { position: relative; border-radius: 14px } .talk-row:hover, .talk-row:focus-within { background: #ffffff0f } .talk-row[data-now] { background: #ffffff1a }
+.talk-row > button:first-child { display: block; width: 100%; height: auto; padding: 9px 44px 10px 12px; text-align: left } .talk-row > button:disabled { opacity: .5 } .talk-row small { margin-top: 1px } .talk-row small .icon { display: inline-block; margin-right: 5px; color: var(--lime); vertical-align: -2px }
+.talk-row .bin { position: absolute; right: 6px; top: 12px; width: 34px; height: 34px; padding: 0; border-radius: 10px; color: var(--secondary); opacity: 0 } .talk-row:hover .bin, .talk-row .bin:focus-visible { opacity: 1 } .talk-row .bin:not(:disabled):hover { background: #ff6b5e2b; color: var(--red) }
+.undo { position: absolute; z-index: 3; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 16px; border-radius: 14px; background: white; color: var(--black); font-weight: 650; animation: talk-rise .25s ease-out } .undo button { height: 34px; padding: 0 13px; border-radius: 10px; font-weight: 750 } .undo button:hover { background: #0000000f }
+
+/* Wide, the earlier talks stay in view beside it. */
+.talk-panel[data-show="both"] { display: grid; grid-template: 58px minmax(0, 1fr) / 270px minmax(0, 1fr) } .talk-panel[data-show="both"] > header { grid-column: 1 / -1 } .talk-panel[data-show="both"] [data-do="old"] { display: none }
+.talk-panel[data-show="both"] .old-talks { border-right: 1px solid var(--line) } .talk-panel[data-show="both"] .undo { right: auto; width: 242px }
+.talk-panel[data-show="both"] :is(.thread, .buddy, form) { width: min(720px, 100% - 28px); margin-inline: auto }
+
+/* In a small window it lies over the page, which would be too narrow beside it. */
+@media (max-width: 1040px) {
+  #workspace.talking { grid-template-columns: 78px minmax(0, 1fr) } #workspace.talking > .page { grid-column: 2; grid-row: 1 }
+  #workspace.talking:not(.wide) > .talk-panel { position: absolute; z-index: 4; left: 78px; top: 0; width: min(372px, 100vw - 78px); box-shadow: 24px 0 60px #000000a6 } #workspace.wide > .talk-panel { grid-column: 2; grid-row: 1 }
+}
+@keyframes talk-breathe { 50% { transform: translateY(-2px) scale(1.02, .985) } }
+@keyframes talk-sway { 50% { transform: rotate(-4deg) } }
+@keyframes talk-turn { to { transform: rotate(360deg) } }
+@keyframes talk-rise { from { transform: translateY(14px); opacity: 0 } }
+@keyframes talk-slide { from { transform: translateX(-46px); opacity: 0 } }
+@keyframes talk-hop { from { transform: translate(-80px, 70px) } }
+@media (prefers-reduced-motion: reduce) { .talk-panel, .talk-panel *, .talk-zap * { animation: none !important; transition: none !important } }

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://localhost:*">
+  <title>Zap</title>
+  <link rel="stylesheet" href="./library.css">
+</head>
+<body>
+  <header>
+    <div role="tablist"><button id="visits" role="tab" aria-controls="list"></button><button id="bookmarks" role="tab" aria-controls="list"></button></div>
+    <input id="search" type="search" spellcheck="false" autocomplete="off">
+  </header>
+  <main id="list" role="tabpanel"></main>
+  <footer id="foot"><span id="note"></span><button id="hour" type="button"></button><button id="day" type="button"></button><button id="all" type="button"></button></footer>
+  <script type="module" src="./library.ts"></script>
+</body>
+</html>

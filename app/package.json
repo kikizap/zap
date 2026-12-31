@@ -1,0 +1,69 @@
+{
+  "name": "zap",
+  "productName": "Zap",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "description": "Zap, a lightning-bolt assistant that lives on your desktop",
+  "author": "Kikizap",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "native": "mkdir -p build/native && for tool in native/*.swift; do swiftc -O -target arm64-apple-macos13.0 $tool -o build/native/zap-$(basename $tool .swift) || exit 1; done",
+    "package": "npm run -s native && electron-vite build && electron-builder --dir -c.mac.timestamp=none",
+    "release": "npm run -s native && ZAP_PUBLIC=1 electron-vite build && electron-builder --config release.config.mjs --publish never"
+  },
+  "build": {
+    "appId": "com.kikizap.zap",
+    "productName": "Zap",
+    "files": [
+      "out/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "extendInfo": {
+        "LSUIElement": true,
+        "NSRemindersFullAccessUsageDescription": "Zap adds and finds reminders when you ask, and alerts your iPhone when an automation is done.",
+        "NSRemindersUsageDescription": "Zap adds and finds reminders when you ask, and alerts your iPhone when an automation is done."
+      },
+      "hardenedRuntime": false
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": "nsis"
+    },
+    "electronFuses": {
+      "enableCookieEncryption": true
+    },
+    "extraResources": [
+      {
+        "from": "miniapps",
+        "to": "miniapps"
+      },
+      {
+        "from": "build/native",
+        "to": "."
+      }
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
+}

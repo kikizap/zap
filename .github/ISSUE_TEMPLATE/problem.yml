@@ -1,0 +1,19 @@
+name: Something went wrong · 문제가 있어요
+description: Tell us what you asked and what happened · 부탁한 일과 결과를 알려 주세요
+labels: [problem]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out passwords, account names and other personal details. · 비밀번호나 계정 같은 개인 정보는 빼 주세요.
+  - type: textarea
+    id: asked
+    attributes: { label: What did you ask Zap to do? · 무엇을 부탁했나요? }
+    validations: { required: true }
+  - type: textarea
+    id: happened
+    attributes: { label: What happened instead? · 어떻게 됐나요? }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Zap and macOS version · 잽과 macOS 버전, placeholder: Zap 0.2.1, macOS 15.2 }
+    validations: { required: true }

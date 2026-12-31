@@ -1,0 +1,33 @@
+# 개인 작업 기록, 모델 입력, 화면 자료
+/private/
+/recordings/
+/research_notes/
+/memory/
+/logs/
+*.sqlite*
+*.db
+*.db-*
+*.log
+
+# 기기별 설정과 인증 정보
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+*.mobileprovision
+
+# 맥 앱의 로컬 빌드 파일
+.build/
+DerivedData/
+xcuserdata/
+
+# 데스크톱 앱의 의존성과 빌드 결과
+node_modules/
+/app/out/
+/app/dist/
+/app/release/
+/public-copy/
+/app/build/native/

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://localhost:*">
+  <title>Zap</title>
+  <link rel="stylesheet" href="./pick.css">
+</head>
+<body>
+  <div id="area" hidden></div>
+  <p id="hint"><span id="words"></span><button id="all" type="button"></button><button id="cancel" type="button"></button></p>
+  <form id="form" hidden><input id="question" type="text" autocomplete="off" maxlength="2000"><button id="send" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></form>
+  <script type="module" src="./pick.ts"></script>
+</body>
+</html>
